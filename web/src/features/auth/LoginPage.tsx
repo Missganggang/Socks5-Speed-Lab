@@ -42,8 +42,8 @@ export function LoginPage() {
   return (
     <main className="login">
       <form className="login__card" onSubmit={(e) => void submit(e)} noValidate>
-        <h1>ProxyWard</h1>
-        <p className="muted">Sign in to see the state of your proxies.</p>
+        <h1>Socks5 Speed Lab</h1>
+        <p className="muted">Sign in to test and monitor your SOCKS5 proxies.</p>
         {error ? (
           <p role="alert" className="notice notice--error">
             {error}

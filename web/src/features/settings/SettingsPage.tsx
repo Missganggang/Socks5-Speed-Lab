@@ -314,7 +314,7 @@ function GeoCard({ settings, onSaved }: { settings: SettingsView; onSaved: (s: S
   return (
     <Card title="Location lookup">
       <p>
-        Country, city and network of each exit address come from a public service. ProxyWard asks the service through the proxy
+        Country, city and network of each exit address come from a public service. Socks5 Speed Lab asks the service through the proxy
         itself, so the service sees the proxy&apos;s address and never yours. No account or key is needed.
       </p>
       <form className="form" noValidate onSubmit={(e) => void save(e)}>

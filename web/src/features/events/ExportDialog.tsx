@@ -166,7 +166,7 @@ export function ExportDialog({ proxies, proxyError, onRetryProxies, onClose }: P
 
         <div className="notice">
           <p>The file lists proxy names, addresses and exit IPs. Proxy names are user-written text, so read the file before sharing it.</p>
-          <p>Only history that ProxyWard still stores is exported; older results are removed by the retention setting.</p>
+          <p>Only history that Socks5 Speed Lab still stores is exported; older results are removed by the retention setting.</p>
           <p>Events of deleted proxies are not included because they can no longer be attributed to a proxy.</p>
           <p>Your browser chooses where the file is saved and may ask you to pick a location.</p>
         </div>

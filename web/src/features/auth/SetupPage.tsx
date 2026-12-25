@@ -47,7 +47,7 @@ export function SetupPage() {
   return (
     <main className="login">
       <form className="login__card" onSubmit={(e) => void submit(e)} noValidate>
-        <h1>Welcome to ProxyWard</h1>
+        <h1>Welcome to Socks5 Speed Lab</h1>
         <p className="muted">Create the administrator password. You will use it to sign in.</p>
         {error ? (
           <p role="alert" className="notice notice--error">

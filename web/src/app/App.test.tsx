@@ -35,7 +35,7 @@ describe('authentication', () => {
   it('requires a login: protected pages show the sign-in form when there is no session', async () => {
     e.session.mockResolvedValue({ authenticated: false });
     mount('/settings');
-    expect(await screen.findByRole('heading', { name: 'ProxyWard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Socks5 Speed Lab' })).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Settings' })).not.toBeInTheDocument();
     expect(e.getSettings).not.toHaveBeenCalled();
@@ -54,8 +54,8 @@ describe('authentication', () => {
   it('shows the application version beside the brand', async () => {
     e.session.mockResolvedValue({ authenticated: true, csrf_token: 'csrf-version' });
     mount();
-    const brand = await screen.findByText(/ProxyWard/, { selector: '.brand' });
-    expect(brand).toHaveTextContent(`ProxyWard v${pkg.version}`);
+    const brand = await screen.findByText(/Socks5 Speed Lab/, { selector: '.brand' });
+    expect(brand).toHaveTextContent(`Socks5 Speed Lab v${pkg.version}`);
   });
 
   it('opens settings in a dialog without leaving the current page', async () => {
@@ -147,7 +147,7 @@ describe('authentication', () => {
     e.setupAdmin.mockResolvedValue({ csrf_token: 'csrf-setup' });
     mount();
     const user = userEvent.setup();
-    expect(await screen.findByRole('heading', { name: 'Welcome to ProxyWard' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome to Socks5 Speed Lab' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText('New password'), 'short');
