@@ -1,14 +1,14 @@
 # Socks5 Speed Lab
 
-[![CI](https://github.com/thejohnd0e/ProxyWard/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/thejohnd0e/ProxyWard/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/thejohnd0e/ProxyWard)](LICENSE)
+[![CI](https://github.com/Missganggang/Socks5-Speed-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Missganggang/Socks5-Speed-Lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/Missganggang/Socks5-Speed-Lab)](LICENSE)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Proxies](https://img.shields.io/badge/proxies-HTTP%20%7C%20HTTPS%20%7C%20SOCKS5-informational)
-[![Last commit](https://img.shields.io/github/last-commit/thejohnd0e/ProxyWard)](https://github.com/thejohnd0e/ProxyWard/commits/master)
+[![Last commit](https://img.shields.io/github/last-commit/Missganggang/Socks5-Speed-Lab)](https://github.com/Missganggang/Socks5-Speed-Lab/commits/main)
 
 Self-hosted monitor for up to 100 HTTP, HTTPS and SOCKS5 proxies on your local network, with or without authentication.
 
@@ -37,19 +37,19 @@ Stack: Go, React/TypeScript and SQLite in one Docker container on Debian with a 
 Requirements: Docker Engine with the Compose plugin.
 
 ```text
-git clone https://github.com/thejohnd0e/ProxyWard.git && cd ProxyWard && ./start.sh
+git clone https://github.com/Missganggang/Socks5-Speed-Lab.git && cd Socks5-Speed-Lab && ./start.sh
 ```
 
 That is the whole installation. The script picks a free port (8080 if it is free, otherwise the next free one), builds and starts the container, and prints the address, for example `http://192.168.0.10:8080/`.
 
-Open that address in a browser. On the first visit ProxyWard asks you to create the administrator password (at least 12 characters); after that you sign in with it.
+Open that address in a browser. On the first visit Socks5 Speed Lab asks you to create the administrator password (at least 12 characters); after that you sign in with it.
 
 **Create the password right away.** Until it exists, whoever opens the page first can create it. Do this before you leave the service reachable from a network you do not fully trust.
 
 **Optional settings.** They live in `.env` (see `.env.example`). After editing it, run `./start.sh` again.
 
 - `PORT`: the port to use, for example `PORT=9090`. `start.sh` fills it in for you; edit it only if you want a specific port. If you start with plain `docker compose up -d` instead, the default is 8080 and Docker reports an error when it is taken.
-- `BIND_ADDRESS`: which address of the machine ProxyWard listens on. The default `0.0.0.0` means every address, so other devices can reach it. Use `127.0.0.1` to allow only the machine itself, or one of its LAN addresses to listen on that network only. If the machine has a public internet address, set this: Docker publishes ports around the host firewall.
+- `BIND_ADDRESS`: which address of the machine Socks5 Speed Lab listens on. The default `0.0.0.0` means every address, so other devices can reach it. Use `127.0.0.1` to allow only the machine itself, or one of its LAN addresses to listen on that network only. If the machine has a public internet address, set this: Docker publishes ports around the host firewall.
 - `SESSION_SECURE=true`: only when the interface is served over HTTPS.
 
 The interface is plain HTTP, so keep it on a trusted network or behind a TLS reverse proxy (`SESSION_SECURE=true` in `.env`). Backup, restore, upgrade, firewall notes and verification status are in [docs/operations.md](docs/operations.md).
@@ -57,7 +57,7 @@ The interface is plain HTTP, so keep it on a trusted network or behind a TLS rev
 **Update.** Run this on the server (it works from any directory, if the project was cloned into your home directory):
 
 ```bash
-cd ~/ProxyWard && git pull && ./start.sh
+cd ~/Socks5-Speed-Lab && git pull && ./start.sh
 ```
 
 Your data (the password, proxies, history, settings) lives in a Docker volume and is kept; `.env` is not touched by `git pull`, so the port stays the same. Take a backup first if you like (see below). Never run `docker compose down -v`: it deletes the data.
