@@ -52,14 +52,14 @@ describe('ProxyDetail charts', () => {
     e.speedChart.mockImplementationOnce(() => new Promise(() => {}));
     const user = mount();
 
-    expect(await screen.findByRole('heading', { name: 'Speed' })).toBeInTheDocument();
-    expect(await screen.findByRole('alert', { name: 'Availability chart unavailable' })).toHaveTextContent('Availability history is unavailable.');
-    expect(screen.queryByRole('heading', { name: 'Latency of successful checks' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '速度' })).toBeInTheDocument();
+    expect(await screen.findByRole('alert', { name: '可用性图表不可用' })).toHaveTextContent('可用性历史记录暂时不可用。');
+    expect(screen.queryByRole('heading', { name: '成功检查的延迟' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Retry availability chart' }));
-    expect(await screen.findByRole('heading', { name: 'Latency of successful checks' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Speed' })).toBeInTheDocument();
-    expect(screen.queryByRole('status', { name: 'Speed chart loading' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '重试可用性图表' }));
+    expect(await screen.findByRole('heading', { name: '成功检查的延迟' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '速度' })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: '正在加载速度图表' })).not.toBeInTheDocument();
   });
 
   it('does not present a previous range chart as the selected range while the new request is pending', async () => {
@@ -67,14 +67,14 @@ describe('ProxyDetail charts', () => {
     e.availabilityChart.mockImplementationOnce(() => Promise.resolve(emptyChart<AvailabilityPoint>('availability')));
     e.availabilityChart.mockImplementationOnce(() => new Promise((resolve) => { resolveAvailability = resolve; }));
     const user = mount();
-    expect(await screen.findByRole('heading', { name: 'Latency of successful checks' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '成功检查的延迟' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Last 7 days' }));
+    await user.click(screen.getByRole('button', { name: '最近 7 天' }));
     await waitFor(() => expect(e.availabilityChart).toHaveBeenCalledTimes(2));
-    expect(screen.queryByRole('heading', { name: 'Latency of successful checks' })).not.toBeInTheDocument();
-    expect(screen.getByRole('status', { name: 'Availability chart loading' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: '成功检查的延迟' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '正在加载可用性图表' })).toBeInTheDocument();
 
     resolveAvailability(emptyChart<AvailabilityPoint>('availability'));
-    expect(await screen.findByRole('heading', { name: 'Latency of successful checks' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '成功检查的延迟' })).toBeInTheDocument();
   });
 });

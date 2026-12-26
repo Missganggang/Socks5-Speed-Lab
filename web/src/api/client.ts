@@ -1,5 +1,5 @@
 // Thin fetch wrapper: same-origin cookies, CSRF header on mutations, typed
-// errors with plain-English messages.
+// errors with clear messages for the interface.
 
 export class ApiError extends Error {
   readonly status: number;
@@ -55,10 +55,10 @@ function buildQuery(query: ApiInit['query']): string {
 }
 
 function genericMessage(status: number): string {
-  if (status >= 500) return `The server returned an error (HTTP ${status}). Try again in a moment.`;
-  if (status === 404) return 'The requested item was not found.';
-  if (status === 403) return 'The server refused the request.';
-  return `The request failed (HTTP ${status}).`;
+  if (status >= 500) return `服务器返回错误（HTTP ${status}），请稍后重试。`;
+  if (status === 404) return '找不到请求的内容。';
+  if (status === 403) return '服务器拒绝了请求。';
+  return `请求失败（HTTP ${status}）。`;
 }
 
 async function parseError(res: Response): Promise<ApiError> {
@@ -102,7 +102,7 @@ async function request(path: string, init: ApiInit = {}): Promise<Response> {
     res = await fetch(path + buildQuery(init.query), { method, headers, body, credentials: 'same-origin', signal: init.signal });
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
-    throw new ApiError(0, 'network', 'Cannot reach the server. Check your connection and try again.');
+    throw new ApiError(0, 'network', '无法连接服务器，请检查网络后重试。');
   }
 
   if (!res.ok) {

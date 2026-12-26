@@ -57,13 +57,13 @@ describe('formatPercent', () => {
 describe('formatRelative', () => {
   const now = new Date('2026-10-20T12:00:00Z');
   it('describes the past and the future', () => {
-    expect(formatRelative('2026-10-20T11:59:50Z', now)).toBe('just now');
-    expect(formatRelative('2026-10-20T11:55:00Z', now)).toBe('5 min ago');
-    expect(formatRelative('2026-10-20T09:00:00Z', now)).toBe('3 h ago');
-    expect(formatRelative('2026-10-18T12:00:00Z', now)).toBe('2 d ago');
-    expect(formatRelative('2026-10-20T12:30:00Z', now)).toBe('in 30 min');
-    expect(formatRelative('2026-10-20T14:00:00Z', now)).toBe('in 2 h');
-    expect(formatRelative(null, now)).toBe('Never');
+    expect(formatRelative('2026-10-20T11:59:50Z', now)).toBe('刚刚');
+    expect(formatRelative('2026-10-20T11:55:00Z', now)).toBe('5 分钟前');
+    expect(formatRelative('2026-10-20T09:00:00Z', now)).toBe('3 小时前');
+    expect(formatRelative('2026-10-18T12:00:00Z', now)).toBe('2 天前');
+    expect(formatRelative('2026-10-20T12:30:00Z', now)).toBe('30 分钟后');
+    expect(formatRelative('2026-10-20T14:00:00Z', now)).toBe('2 小时后');
+    expect(formatRelative(null, now)).toBe('从未');
   });
 });
 
@@ -75,28 +75,28 @@ describe('intervals', () => {
     expect(splitInterval(90)).toEqual({ value: 90, unit: 'minutes' });
     expect(splitInterval(10080)).toEqual({ value: 168, unit: 'hours' });
   });
-  it('writes intervals in plain English', () => {
-    expect(formatInterval(1)).toBe('1 minute');
-    expect(formatInterval(5)).toBe('5 minutes');
-    expect(formatInterval(60)).toBe('1 hour');
-    expect(formatInterval(360)).toBe('6 hours');
-    expect(formatInterval(90)).toBe('90 minutes');
+  it('writes intervals in Chinese', () => {
+    expect(formatInterval(1)).toBe('1 分钟');
+    expect(formatInterval(5)).toBe('5 分钟');
+    expect(formatInterval(60)).toBe('1 小时');
+    expect(formatInterval(360)).toBe('6 小时');
+    expect(formatInterval(90)).toBe('90 分钟');
   });
 });
 
 describe('labels', () => {
   it('names every state in words', () => {
-    expect(stateLabel('unknown')).toBe('Unknown');
-    expect(stateLabel('up')).toBe('Up');
-    expect(stateLabel('down')).toBe('Down');
-    expect(stateLabel('indeterminate')).toBe('Indeterminate');
+    expect(stateLabel('unknown')).toBe('未检查');
+    expect(stateLabel('up')).toBe('正常');
+    expect(stateLabel('down')).toBe('异常');
+    expect(stateLabel('indeterminate')).toBe('待确认');
   });
   it('explains import problems and falls back for unknown codes', () => {
-    expect(describeImportError('invalid_scheme')).toMatch(/http, https or socks5/);
+    expect(describeImportError('invalid_scheme')).toMatch(/协议不受支持/);
     expect(describeImportError('ambiguous_format')).toMatch(/scheme:\/\/user:password@host:port/);
-    expect(describeImportError('invalid_port')).toMatch(/1 to 65535/);
-    expect(describeImportError('invalid_fragment_name')).toMatch(/valid proxy name after "#"/);
-    expect(describeImportError('something_new')).toBe('This line is not valid.');
+    expect(describeImportError('invalid_port')).toMatch(/1 到 65535/);
+    expect(describeImportError('invalid_fragment_name')).toMatch(/添加有效的代理名称/);
+    expect(describeImportError('something_new')).toBe('此行格式无效。');
     expect(describeImportError('')).toBe('');
   });
 });

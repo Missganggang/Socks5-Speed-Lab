@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -38,15 +39,20 @@ func (e *ParseError) Error() string { return "invalid proxy line: " + e.Code }
 
 func fail(code string) error { return &ParseError{Code: code} }
 
-// ParseLine parses scheme://user:password@host:port, scheme://host:port or
-// host:port (using defaultProtocol). Credentials are percent-decoded. The host
-// is normalized (lowercase DNS names, canonical IP text) while credentials keep
-// their case. A URL fragment, when present, is decoded and used as the display
-// name. Formats such as host:port:user:password are rejected rather than guessed.
+// ParseLine parses scheme://user:password@host:port, scheme://host:port,
+// host:port, host:port:user:password and host|port|user|password (using
+// defaultProtocol). A fifth pipe or colon field is accepted as an ignored
+// expiry timestamp for common proxy-list exports. Credentials in URLs are
+// percent-decoded. The host is normalized (lowercase DNS names, canonical IP
+// text) while credentials keep their case. A URL fragment, when present, is
+// decoded and used as the display name.
 func ParseLine(line string, defaultProtocol domain.Protocol) (domain.Proxy, error) {
 	line = strings.TrimSpace(line)
 	if line == "" {
 		return domain.Proxy{}, fail(CodeEmpty)
+	}
+	if p, handled, err := parseDelimitedCredentials(line, defaultProtocol); handled {
+		return p, err
 	}
 
 	var (
@@ -151,6 +157,64 @@ func ParseLine(line string, defaultProtocol domain.Protocol) (domain.Proxy, erro
 		p.Auth = &domain.Credentials{Username: name, Password: password}
 	}
 	return p, nil
+}
+
+// parseDelimitedCredentials handles the formats emitted by several proxy
+// providers. The optional fifth field is metadata such as an expiry timestamp
+// and is intentionally ignored because it is not part of the proxy endpoint.
+func parseDelimitedCredentials(line string, defaultProtocol domain.Protocol) (domain.Proxy, bool, error) {
+	delimiter := ""
+	switch {
+	case strings.Contains(line, "|"):
+		delimiter = "|"
+	case !strings.Contains(line, "://") && !strings.HasPrefix(line, "[") && !strings.Contains(line, "::") && strings.Count(line, ":") >= 3:
+		delimiter = ":"
+	default:
+		return domain.Proxy{}, false, nil
+	}
+	parts := strings.Split(line, delimiter)
+	if delimiter == ":" {
+		if len(parts) < 4 {
+			return domain.Proxy{}, true, fail(CodeInvalidFormat)
+		}
+		if len(parts) > 4 {
+			metadata := strings.Join(parts[4:], ":")
+			if _, err := time.Parse("2006-01-02 15:04:05", metadata); err != nil {
+				return domain.Proxy{}, true, fail(CodeInvalidFormat)
+			}
+			parts = parts[:4]
+		}
+	} else if len(parts) < 4 || len(parts) > 5 {
+		return domain.Proxy{}, true, fail(CodeInvalidFormat)
+	} else if len(parts) == 5 {
+		if _, err := time.Parse("2006-01-02 15:04:05", strings.TrimSpace(parts[4])); err != nil {
+			return domain.Proxy{}, true, fail(CodeInvalidFormat)
+		}
+	}
+	if !defaultProtocol.Valid() {
+		return domain.Proxy{}, true, fail(CodeInvalidScheme)
+	}
+	host, err := NormalizeHost(parts[0])
+	if err != nil {
+		return domain.Proxy{}, true, fail(CodeInvalidHost)
+	}
+	port, err := strconv.ParseUint(parts[1], 10, 16)
+	if err != nil || port < 1 || port > 65535 {
+		return domain.Proxy{}, true, fail(CodeInvalidPort)
+	}
+	if parts[2] == "" {
+		return domain.Proxy{}, true, fail(CodeEmptyUsername)
+	}
+	if strings.ContainsAny(parts[2], " \t\\") || strings.ContainsAny(parts[3], " \t\\") {
+		return domain.Proxy{}, true, fail(CodeInvalidCredentials)
+	}
+	return domain.Proxy{
+		Name:     net.JoinHostPort(host, strconv.FormatUint(port, 10)),
+		Protocol: defaultProtocol,
+		Host:     host,
+		Port:     uint16(port),
+		Auth:     &domain.Credentials{Username: parts[2], Password: parts[3]},
+	}, true, nil
 }
 
 // ErrInvalidHost is returned by NormalizeHost.

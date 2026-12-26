@@ -41,25 +41,25 @@ describe('ProxyPage', () => {
   it('lists proxies and summarizes their states in words', async () => {
     mount();
     expect(await screen.findByRole('link', { name: 'Alpha' })).toBeInTheDocument();
-    expect(screen.getByText(/3 of 100 proxies: 1 up, 1 down, 0 indeterminate, 1 unknown/)).toBeInTheDocument();
+    expect(screen.getByText(/共 3\/100 个代理：1 正常，1 异常，0 待确认，1 未检查/)).toBeInTheDocument();
   });
 
   it('pauses and resumes a proxy while keeping manual checks available', async () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.click(screen.getByRole('button', { name: 'More actions for Alpha' }));
+    await user.click(screen.getByRole('button', { name: '更多操作：Alpha' }));
     e.listProxies.mockResolvedValue({ proxies: [makeUpProxy({ name: 'Alpha', monitoring_paused: true })], limit: 100, geo_configured: true });
-    await user.click(screen.getByRole('menuitem', { name: 'Pause' }));
+    await user.click(screen.getByRole('menuitem', { name: '暂停监控' }));
     expect(e.setMonitoringPaused).toHaveBeenCalledWith(1, true);
-    const paused = await screen.findByText('Paused');
+    const paused = await screen.findByText('已暂停');
     expect(paused.closest('tr')).toHaveClass('row--paused');
-    expect(screen.getByRole('button', { name: 'Check availability of Alpha' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Test speed of Alpha' })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: 'More actions for Alpha' }));
+    expect(screen.getByRole('button', { name: '检查可用性：Alpha' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '测试速度：Alpha' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: '更多操作：Alpha' }));
     e.listProxies.mockResolvedValue({ proxies: [makeUpProxy({ name: 'Alpha' })], limit: 100, geo_configured: true });
-    await user.click(screen.getByRole('menuitem', { name: 'Resume' }));
+    await user.click(screen.getByRole('menuitem', { name: '恢复监控' }));
     expect(e.setMonitoringPaused).toHaveBeenLastCalledWith(1, false);
-    await waitFor(() => expect(screen.queryByText('Paused')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText('已暂停')).not.toBeInTheDocument());
     expect(screen.getByRole('link', { name: 'Alpha' }).closest('tr')).not.toHaveClass('row--paused');
   });
 
@@ -67,28 +67,28 @@ describe('ProxyPage', () => {
     e.setMonitoringPaused.mockRejectedValue(new ApiError(503, 'unavailable', 'Cannot pause monitoring.'));
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.click(screen.getByRole('button', { name: 'More actions for Alpha' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Pause' }));
+    await user.click(screen.getByRole('button', { name: '更多操作：Alpha' }));
+    await user.click(screen.getByRole('menuitem', { name: '暂停监控' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot pause monitoring.');
-    expect(screen.queryByText('Paused')).not.toBeInTheDocument();
+    expect(screen.queryByText('已暂停')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Alpha' }).closest('tr')).not.toHaveClass('row--paused');
   });
 
   it('checks all proxies when nothing is selected', async () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.click(screen.getByRole('button', { name: 'Check all proxies' }));
+    await user.click(screen.getByRole('button', { name: '检查全部代理' }));
     await waitFor(() => expect(e.enqueueChecks).toHaveBeenCalledWith('availability', { all: true }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Queued 1 availability check.');
+    expect(await screen.findByRole('status')).toHaveTextContent('已排队 1 项可用性检查。');
   });
 
   it('tests the speed of the selected proxies only', async () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.click(screen.getByRole('checkbox', { name: 'Select Alpha' }));
-    await user.click(screen.getByRole('checkbox', { name: 'Select Charlie' }));
-    expect(screen.getByRole('button', { name: 'Check selected (2)' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Test speed of selected (2)' }));
+    await user.click(screen.getByRole('checkbox', { name: '选择 Alpha' }));
+    await user.click(screen.getByRole('checkbox', { name: '选择 Charlie' }));
+    expect(screen.getByRole('button', { name: '检查选中（已选 2）' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '测速选中（已选 2）' }));
     await waitFor(() => expect(e.enqueueChecks).toHaveBeenCalledWith('speed', { proxyIds: expect.arrayContaining([1, 3]) }));
     expect(e.enqueueChecks.mock.calls[0]![1]).toEqual({ proxyIds: expect.not.arrayContaining([2]) });
   });
@@ -97,30 +97,30 @@ describe('ProxyPage', () => {
     e.enqueueChecks.mockResolvedValue({ new: [job(9, 3)], existing: [job(1, 1), job(2, 2)], missing_proxy_ids: [] });
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.click(screen.getByRole('button', { name: 'Check all proxies' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Queued 1 availability check. 2 already queued or running.');
+    await user.click(screen.getByRole('button', { name: '检查全部代理' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('已排队 1 项可用性检查。 已有 2 项正在排队或运行。');
   });
 
   it('shows why a check could not be queued', async () => {
     e.enqueueChecks.mockRejectedValue(new ApiError(503, 'unavailable', 'Checks are not available.'));
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.click(screen.getByRole('button', { name: 'Check all proxies' }));
+    await user.click(screen.getByRole('button', { name: '检查全部代理' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Checks are not available.');
   });
 
   it('searches and filters by state', async () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.type(screen.getByRole('searchbox', { name: 'Search proxies' }), 'lab');
+    await user.type(screen.getByRole('searchbox', { name: '搜索代理' }), 'lab');
     expect(screen.queryByRole('link', { name: 'Alpha' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Charlie' })).toBeInTheDocument();
-    await user.clear(screen.getByRole('searchbox', { name: 'Search proxies' }));
-    await user.selectOptions(screen.getByLabelText('Filter by state'), 'down');
+    await user.clear(screen.getByRole('searchbox', { name: '搜索代理' }));
+    await user.selectOptions(screen.getByLabelText('按状态筛选'), 'down');
     expect(screen.getByRole('link', { name: 'Bravo' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Alpha' })).not.toBeInTheDocument();
-    await user.type(screen.getByRole('searchbox', { name: 'Search proxies' }), 'zzz');
-    expect(screen.getByText('No proxy matches these filters.')).toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: '搜索代理' }), 'zzz');
+    expect(screen.getByText('没有代理符合当前筛选条件。')).toBeInTheDocument();
   });
 
   const names = () => screen.getAllByRole('link').filter((a) => a.className === 'proxy-name').map((a) => a.textContent);
@@ -130,29 +130,29 @@ describe('ProxyPage', () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
     expect(names()).toEqual(['Alpha', 'Bravo', 'Charlie']);
-    expect(header('Proxy').closest('th')).toHaveAttribute('aria-sort', 'ascending');
-    await user.click(header('Proxy'));
+    expect(header('代理').closest('th')).toHaveAttribute('aria-sort', 'ascending');
+    await user.click(header('代理'));
     expect(names()).toEqual(['Charlie', 'Bravo', 'Alpha']);
-    expect(header('Proxy').closest('th')).toHaveAttribute('aria-sort', 'descending');
-    await user.click(header('Status'));
+    expect(header('代理').closest('th')).toHaveAttribute('aria-sort', 'descending');
+    await user.click(header('状态'));
     expect(names()).toEqual(['Bravo', 'Charlie', 'Alpha']);
-    expect(header('Status').closest('th')).toHaveAttribute('aria-sort', 'ascending');
-    expect(header('Proxy').closest('th')).not.toHaveAttribute('aria-sort');
-    await user.click(header('Status'));
+    expect(header('状态').closest('th')).toHaveAttribute('aria-sort', 'ascending');
+    expect(header('代理').closest('th')).not.toHaveAttribute('aria-sort');
+    await user.click(header('状态'));
     expect(names()).toEqual(['Alpha', 'Charlie', 'Bravo']);
   });
 
   it('offers the same sorting as a list and a direction button on narrow screens', async () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.selectOptions(screen.getByLabelText('Sort by'), 'status');
+    await user.selectOptions(screen.getByLabelText('排序'), 'status');
     expect(names()).toEqual(['Bravo', 'Charlie', 'Alpha']);
-    await user.click(screen.getByRole('button', { name: /Ascending order/ }));
+    await user.click(screen.getByRole('button', { name: /升序/ }));
     expect(names()).toEqual(['Alpha', 'Charlie', 'Bravo']);
   });
 
-  const menu = async (user: ReturnType<typeof mount>, proxy: string, item: 'Edit' | 'Delete') => {
-    await user.click(screen.getByRole('button', { name: `More actions for ${proxy}` }));
+  const menu = async (user: ReturnType<typeof mount>, proxy: string, item: '编辑' | '删除') => {
+    await user.click(screen.getByRole('button', { name: `更多操作：${proxy}` }));
     await user.click(screen.getByRole('menuitem', { name: item }));
   };
 
@@ -160,11 +160,11 @@ describe('ProxyPage', () => {
     e.deleteProxy.mockResolvedValue(undefined);
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await menu(user, 'Bravo', 'Delete');
-    const dialog = screen.getByRole('dialog', { name: 'Delete proxy' });
-    expect(dialog).toHaveTextContent('Delete "Bravo"?');
+    await menu(user, 'Bravo', '删除');
+    const dialog = screen.getByRole('dialog', { name: '删除代理' });
+    expect(dialog).toHaveTextContent('确定删除“Bravo”吗');
     expect(e.deleteProxy).not.toHaveBeenCalled();
-    await user.click(within(dialog).getByRole('button', { name: 'Delete proxy' }));
+    await user.click(within(dialog).getByRole('button', { name: '删除代理' }));
     await waitFor(() => expect(e.deleteProxy).toHaveBeenCalledWith(2));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
@@ -172,8 +172,8 @@ describe('ProxyPage', () => {
   it('does not delete when the confirmation is cancelled', async () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await menu(user, 'Bravo', 'Delete');
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await menu(user, 'Bravo', '删除');
+    await user.click(screen.getByRole('button', { name: '取消' }));
     expect(e.deleteProxy).not.toHaveBeenCalled();
   });
 
@@ -181,9 +181,9 @@ describe('ProxyPage', () => {
     e.deleteProxy.mockResolvedValue(undefined);
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.click(screen.getByRole('checkbox', { name: 'Select all proxies' }));
-    await user.click(screen.getByRole('button', { name: 'Delete selected (3)' }));
-    await user.click(screen.getByRole('button', { name: 'Delete 3 proxies' }));
+    await user.click(screen.getByRole('checkbox', { name: '选择全部代理' }));
+    await user.click(screen.getByRole('button', { name: '删除选中项（3）' }));
+    await user.click(screen.getByRole('button', { name: '删除 3 个代理' }));
     await waitFor(() => expect(e.deleteProxy).toHaveBeenCalledTimes(3));
   });
 
@@ -193,8 +193,8 @@ describe('ProxyPage', () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
     // Any action refreshes the list; the failure must not blank the table.
-    await user.click(screen.getByRole('button', { name: 'Check all proxies' }));
-    expect(await screen.findByText(/Showing the last loaded data\./)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '检查全部代理' }));
+    expect(await screen.findByText(/显示上次加载的数据/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Alpha' })).toBeInTheDocument();
   });
 
@@ -202,21 +202,21 @@ describe('ProxyPage', () => {
     e.listProxies.mockResolvedValue({ proxies: proxies(), limit: 3, geo_configured: true });
     mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    expect(screen.getByRole('button', { name: 'Add proxy' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Import list' })).toBeDisabled();
-    expect(screen.getByText(/limit of 3 proxies is reached/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '添加代理' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '导入列表' })).toBeDisabled();
+    expect(screen.getByText(/已达到 3 个代理的上限/)).toBeInTheDocument();
   });
 
   it('opens the add, edit and import dialogs', async () => {
     const user = mount();
     await screen.findByRole('link', { name: 'Alpha' });
-    await user.click(screen.getByRole('button', { name: 'Add proxy' }));
-    expect(screen.getByRole('dialog', { name: 'Add proxy' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '添加代理' }));
+    expect(screen.getByRole('dialog', { name: '添加代理' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
-    await menu(user, 'Alpha', 'Edit');
-    expect(screen.getByRole('dialog', { name: 'Edit proxy' })).toBeInTheDocument();
+    await menu(user, 'Alpha', '编辑');
+    expect(screen.getByRole('dialog', { name: '编辑代理' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: 'Import list' }));
-    expect(screen.getByRole('dialog', { name: 'Import list' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '导入列表' }));
+    expect(screen.getByRole('dialog', { name: '导入列表' })).toBeInTheDocument();
   });
 });

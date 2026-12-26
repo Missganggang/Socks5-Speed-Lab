@@ -16,7 +16,7 @@ export function SpeedValue({ mbps, lowConfidence = false, failure = null }: Prop
     return (
       <span className="speed speed--missing" title={failure?.message}>
         {formatMbps(null)}
-        {failure ? <span className="visually-hidden"> Failed: {failure.message}</span> : null}
+        {failure ? <span className="visually-hidden"> 失败：{failure.message}</span> : null}
       </span>
     );
   }
@@ -24,9 +24,9 @@ export function SpeedValue({ mbps, lowConfidence = false, failure = null }: Prop
     <span className="speed">
       {formatMbps(mbps)}
       {lowConfidence ? (
-        <span className="speed__note" title="The sample was shorter than 250 ms, so the rate is only a rough indication.">
+        <span className="speed__note" title="样本时长少于 250 毫秒，速率仅供参考。">
           {' '}
-          Low confidence
+          可信度较低
         </span>
       ) : null}
     </span>

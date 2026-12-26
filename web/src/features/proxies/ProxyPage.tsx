@@ -18,7 +18,7 @@ function matches(p: Proxy, q: string): boolean {
 }
 
 function errorText(err: unknown): string {
-  return err instanceof ApiError ? err.message : 'Something went wrong. Try again.';
+  return err instanceof ApiError ? err.message : '操作失败，请重试。';
 }
 
 export function ProxyPage() {
@@ -78,11 +78,11 @@ export function ProxyPage() {
     try {
       const out = await enqueueChecks(kind, ids === 'all' ? { all: true } : { proxyIds: ids });
       const n = out.new.length;
-      const what = kind === 'availability' ? (n === 1 ? 'availability check' : 'availability checks') : n === 1 ? 'speed test' : 'speed tests';
+      const what = kind === 'availability' ? '可用性检查' : '速度测试';
       const parts: string[] = [];
-      if (n > 0) parts.push(`Queued ${n} ${what}.`);
-      if (out.existing.length > 0) parts.push(`${out.existing.length} already queued or running.`);
-      if (parts.length === 0) parts.push('There was nothing to queue.');
+      if (n > 0) parts.push(`已排队 ${n} 项${what}。`);
+      if (out.existing.length > 0) parts.push(`已有 ${out.existing.length} 项正在排队或运行。`);
+      if (parts.length === 0) parts.push('没有需要排队的任务。');
       setNotice({ kind: 'info', text: parts.join(' ') });
       await refresh();
     } catch (err) {
@@ -101,35 +101,35 @@ export function ProxyPage() {
     }
   };
   const target: number[] | 'all' = selected.size > 0 ? [...selected] : 'all';
-  const label = (verb: string, all: string) => (selected.size > 0 ? `${verb} selected (${selected.size})` : all);
+  const label = (verb: string, all: string) => (selected.size > 0 ? `${verb}（已选 ${selected.size}）` : all);
   const atLimit = data !== null && proxies.length >= data.limit;
 
   return (
     <section aria-labelledby="proxies-title">
       <div className="page-head">
         <div>
-          <p className="eyebrow">Fleet</p>
-          <h1 id="proxies-title">Proxies</h1>
+          <p className="eyebrow">代理管理</p>
+          <h1 id="proxies-title">代理列表</h1>
           <p className="muted" aria-live="polite">
             {data
-              ? `${proxies.length} of ${data.limit} proxies: ${counts.up} up, ${counts.down} down, ${counts.indeterminate} indeterminate, ${counts.unknown} unknown`
-              : 'Loading…'}
+              ? `共 ${proxies.length}/${data.limit} 个代理：${counts.up} 正常，${counts.down} 异常，${counts.indeterminate} 待确认，${counts.unknown} 未检查`
+              : '正在加载…'}
           </p>
         </div>
         <div className="page-actions">
           <button type="button" className="button" onClick={() => setDialog({ type: 'import' })} disabled={atLimit}>
-            Import list
+            导入列表
           </button>
           <button type="button" className="button button--primary" onClick={() => setDialog({ type: 'add' })} disabled={atLimit}>
-            Add proxy
+            添加代理
           </button>
         </div>
       </div>
 
-      {atLimit ? <p className="notice">The limit of {data?.limit} proxies is reached. Delete a proxy to add another.</p> : null}
+      {atLimit ? <p className="notice">已达到 {data?.limit} 个代理的上限，请删除后再添加。</p> : null}
       {loadError ? (
         <p role="alert" className="notice notice--error">
-          {data ? 'Showing the last loaded data. ' : ''}
+          {data ? '显示上次加载的数据。' : ''}
           {loadError}
         </p>
       ) : null}
@@ -139,7 +139,7 @@ export function ProxyPage() {
         </p>
       ) : null}
 
-      <div className="filter-chips" role="group" aria-label="Quick state filters">
+      <div className="filter-chips" role="group" aria-label="快速状态筛选">
         {(['up', 'down', 'indeterminate', 'unknown'] as const).map((state) => (
           <button
             key={state}
@@ -149,7 +149,7 @@ export function ProxyPage() {
             onClick={() => setStateFilter((current) => (current === state ? 'all' : state))}
           >
             <span className="filter-chip__dot" aria-hidden="true" />
-            {state === 'indeterminate' ? 'Indeterminate' : state.charAt(0).toUpperCase() + state.slice(1)} {counts[state]}
+            {{ up: '正常', down: '异常', indeterminate: '待确认', unknown: '未检查' }[state]} {counts[state]}
           </button>
         ))}
       </div>
@@ -157,37 +157,37 @@ export function ProxyPage() {
       <div className="toolbar">
         <div className="field field--grow">
           <label htmlFor="proxy-search" className="visually-hidden">
-            Search proxies
+            搜索代理
           </label>
-          <input id="proxy-search" type="search" placeholder="Search name, host, tag, IP or country" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input id="proxy-search" type="search" placeholder="搜索名称、主机、标签、IP 或国家" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <div className="field">
           <label htmlFor="proxy-state" className="visually-hidden">
-            Filter by state
+           按状态筛选
           </label>
           <select id="proxy-state" value={stateFilter} onChange={(e) => setStateFilter(e.target.value as StateFilter)}>
-            <option value="all">All states</option>
-            <option value="up">Up</option>
-            <option value="down">Down</option>
-            <option value="indeterminate">Indeterminate</option>
-            <option value="unknown">Unknown</option>
+            <option value="all">全部状态</option>
+            <option value="up">正常</option>
+            <option value="down">异常</option>
+            <option value="indeterminate">待确认</option>
+            <option value="unknown">未检查</option>
           </select>
         </div>
         <div className="field field--sort">
           <label htmlFor="proxy-sort" className="visually-hidden">
-            Sort by
+            排序
           </label>
           <select id="proxy-sort" value={sort.key} onChange={(e) => setSort({ key: e.target.value as SortKey, dir: sort.dir })}>
             {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
               <option key={k} value={k}>
-                Sort by {SORT_LABELS[k].toLowerCase()}
+                按 {SORT_LABELS[k].toLowerCase()} 排序
               </option>
             ))}
           </select>
           <button
             type="button"
             className="button"
-            aria-label={sort.dir === 'asc' ? 'Ascending order, switch to descending' : 'Descending order, switch to ascending'}
+            aria-label={sort.dir === 'asc' ? '升序，切换为降序' : '降序，切换为升序'}
             onClick={() => setSort({ key: sort.key, dir: sort.dir === 'asc' ? 'desc' : 'asc' })}
           >
             <span aria-hidden="true">{sort.dir === 'asc' ? '▲' : '▼'}</span>
@@ -195,20 +195,20 @@ export function ProxyPage() {
         </div>
       </div>
 
-      <div className="bulk" role="group" aria-label="Checks">
+      <div className="bulk" role="group" aria-label="批量检查">
         <button type="button" className="button" disabled={proxies.length === 0} onClick={() => void run('availability', target)}>
-          {label('Check', 'Check all proxies')}
+          {label('检查选中', '检查全部代理')}
         </button>
         <button type="button" className="button" disabled={proxies.length === 0} onClick={() => void run('speed', target)}>
-          {label('Test speed of', 'Test speed of all proxies')}
+          {label('测速选中', '测试全部代理速度')}
         </button>
         {selected.size > 0 ? (
           <>
             <button type="button" className="button button--danger" onClick={() => setDialog({ type: 'delete', proxies: selectedProxies })}>
-              Delete selected ({selected.size})
+              删除选中项（{selected.size}）
             </button>
             <button type="button" className="button button--quiet" onClick={() => setSelected(new Set())}>
-              Clear selection
+              清除选择
             </button>
           </>
         ) : null}
@@ -229,7 +229,7 @@ export function ProxyPage() {
           onToggleMonitoring={(proxy) => void toggleMonitoring(proxy)}
         />
       )}
-      {proxies.length > 0 && visible.length === 0 ? <p className="empty__title">No proxy matches these filters.</p> : null}
+      {proxies.length > 0 && visible.length === 0 ? <p className="empty__title">没有代理符合当前筛选条件。</p> : null}
 
       {dialog?.type === 'add' ? (
         <ProxyDialog
@@ -255,20 +255,20 @@ export function ProxyPage() {
           onClose={() => setDialog(null)}
           onImported={(count) => {
             setDialog(null);
-            setNotice({ kind: 'info', text: `Imported ${count} ${count === 1 ? 'proxy' : 'proxies'}.` });
+            setNotice({ kind: 'info', text: `已导入 ${count} 个代理。` });
             void refresh();
           }}
         />
       ) : null}
       {dialog?.type === 'delete' ? (
         <ConfirmDialog
-          title={dialog.proxies.length === 1 ? 'Delete proxy' : 'Delete proxies'}
+          title={dialog.proxies.length === 1 ? '删除代理' : '删除代理'}
           message={
             dialog.proxies.length === 1
-              ? `Delete "${dialog.proxies[0]!.name}"? Its history and queued checks are removed. This cannot be undone.`
-              : `Delete ${dialog.proxies.length} proxies? Their history and queued checks are removed. This cannot be undone.`
+              ? `确定删除“${dialog.proxies[0]!.name}”吗？其历史记录和排队任务都会删除，且无法撤销。`
+              : `确定删除 ${dialog.proxies.length} 个代理吗？其历史记录和排队任务都会删除，且无法撤销。`
           }
-          confirmLabel={dialog.proxies.length === 1 ? 'Delete proxy' : `Delete ${dialog.proxies.length} proxies`}
+          confirmLabel={dialog.proxies.length === 1 ? '删除代理' : `删除 ${dialog.proxies.length} 个代理`}
           danger
           onClose={() => setDialog(null)}
           onConfirm={async () => {

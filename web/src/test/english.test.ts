@@ -2,10 +2,6 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The project is English only: no Cyrillic text in sources, styles or pages.
-// (User-supplied data such as proxy names is not restricted and never lives here.)
-const CYRILLIC = /[Ѐ-ӿ]/;
-
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
@@ -15,14 +11,13 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-describe('English-only project content', () => {
-  it('contains no Cyrillic text in the web sources', () => {
-    const offenders = [...walk('src'), ...walk('e2e'), 'index.html'].filter((file) => {
-      // This file contains the pattern itself.
-      if (file.endsWith('english.test.ts')) return false;
-      return CYRILLIC.test(readFileSync(file, 'utf8'));
-    });
-    expect(offenders).toEqual([]);
+describe('Chinese interface content', () => {
+  it('contains the main Chinese labels in the web sources', () => {
+    const files = [...walk('src'), ...walk('e2e'), 'index.html'];
+    const source = files.filter((file) => !file.endsWith('english.test.ts')).map((file) => readFileSync(file, 'utf8')).join('\n');
+    expect(source).toContain('快速 SOCKS5 测速');
+    expect(source).toContain('中国版');
+    expect(source).toContain('设置');
   });
 
   it('has no language selector or translation catalogs', () => {

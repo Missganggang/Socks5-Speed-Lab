@@ -43,11 +43,11 @@ function mount(props: Partial<Parameters<typeof ExportDialog>[0]> = {}) {
 describe('ExportDialog', () => {
   it('starts with the last 24 hours and every proxy selected', () => {
     mount();
-    const from = screen.getByLabelText('Start of the period') as HTMLInputElement;
-    const to = screen.getByLabelText('End of the period') as HTMLInputElement;
+    const from = screen.getByLabelText('开始时间') as HTMLInputElement;
+    const to = screen.getByLabelText('结束时间') as HTMLInputElement;
     const span = new Date(to.value).getTime() - new Date(from.value).getTime();
     expect(Math.abs(span - 24 * 60 * 60 * 1000)).toBeLessThanOrEqual(60 * 60 * 1000);
-    expect(screen.getByRole('checkbox', { name: 'Select all proxies' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: '选择所有代理' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Alpha' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Bravo' })).toBeChecked();
   });
@@ -55,14 +55,14 @@ describe('ExportDialog', () => {
   it('sends the chosen local period as UTC and only the selected proxies', async () => {
     e.exportData.mockResolvedValue(new Blob(['{}'], { type: 'application/json' }));
     const { user } = mount();
-    const from = screen.getByLabelText('Start of the period');
-    const to = screen.getByLabelText('End of the period');
+    const from = screen.getByLabelText('开始时间');
+    const to = screen.getByLabelText('结束时间');
     await user.clear(from);
     await user.type(from, '2026-04-30T09:00');
     await user.clear(to);
     await user.type(to, '2026-05-01T09:00');
     await user.click(screen.getByRole('checkbox', { name: 'Bravo' }));
-    await user.click(screen.getByRole('button', { name: 'Download export' }));
+    await user.click(screen.getByRole('button', { name: '下载导出文件' }));
 
     await waitFor(() => expect(e.exportData).toHaveBeenCalledTimes(1));
     const [input, signal] = e.exportData.mock.calls[0]!;
@@ -77,7 +77,7 @@ describe('ExportDialog', () => {
     vi.setSystemTime(new Date('2026-05-01T09:05:30.500Z'));
     try {
       mount();
-      const to = screen.getByLabelText('End of the period') as HTMLInputElement;
+      const to = screen.getByLabelText('结束时间') as HTMLInputElement;
       expect(new Date(to.value).getTime()).toBeGreaterThanOrEqual(Date.now());
     } finally {
       vi.useRealTimers();
@@ -87,7 +87,7 @@ describe('ExportDialog', () => {
   it('downloads the JSON and closes when the server answers', async () => {
     e.exportData.mockResolvedValue(new Blob(['{"schema_version":1}'], { type: 'application/json' }));
     const { user, onClose } = mount();
-    await user.click(screen.getByRole('button', { name: 'Download export' }));
+    await user.click(screen.getByRole('button', { name: '下载导出文件' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(clicked?.download).toBe('proxyward-export.json');
@@ -97,20 +97,20 @@ describe('ExportDialog', () => {
 
   it('refuses an empty proxy selection and an invalid period', async () => {
     const { user } = mount();
-    await user.click(screen.getByRole('checkbox', { name: 'Select all proxies' }));
-    await user.click(screen.getByRole('button', { name: 'Download export' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Select at least one proxy.');
+    await user.click(screen.getByRole('checkbox', { name: '选择所有代理' }));
+    await user.click(screen.getByRole('button', { name: '下载导出文件' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('请至少选择一个代理。');
     expect(e.exportData).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('checkbox', { name: 'Select all proxies' }));
-    const from = screen.getByLabelText('Start of the period');
-    const to = screen.getByLabelText('End of the period');
+    await user.click(screen.getByRole('checkbox', { name: '选择所有代理' }));
+    const from = screen.getByLabelText('开始时间');
+    const to = screen.getByLabelText('结束时间');
     await user.clear(from);
     await user.type(from, '2026-05-02T09:00');
     await user.clear(to);
     await user.type(to, '2026-05-01T09:00');
-    await user.click(screen.getByRole('button', { name: 'Download export' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('The end of the period must be later than its start.');
+    await user.click(screen.getByRole('button', { name: '下载导出文件' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('结束时间必须晚于开始时间。');
     expect(e.exportData).not.toHaveBeenCalled();
   });
 
@@ -119,18 +119,18 @@ describe('ExportDialog', () => {
       new ApiError(413, 'export_too_large', 'The selected period and proxies hold more than 100000 records. Narrow the period or select fewer proxies.'),
     );
     const { user, onClose } = mount();
-    await user.click(screen.getByRole('button', { name: 'Download export' }));
+    await user.click(screen.getByRole('button', { name: '下载导出文件' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Narrow the period or select fewer proxies.');
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Download export' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '下载导出文件' })).toBeEnabled();
   });
 
   it('does not offer an export while the proxy list is unavailable', async () => {
     const { user, onRetryProxies } = mount({ proxies: [], proxyError: 'Could not load proxies.' });
     expect(screen.getByRole('alert')).toHaveTextContent('Could not load proxies.');
-    expect(screen.getByRole('button', { name: 'Download export' })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('button', { name: '下载导出文件' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '重试' }));
     expect(onRetryProxies).toHaveBeenCalled();
   });
 
@@ -138,7 +138,7 @@ describe('ExportDialog', () => {
     let resolve: (b: Blob) => void = () => undefined;
     e.exportData.mockReturnValue(new Promise<Blob>((r) => (resolve = r)));
     const { user, unmount } = mount();
-    await user.click(screen.getByRole('button', { name: 'Download export' }));
+    await user.click(screen.getByRole('button', { name: '下载导出文件' }));
     const signal = e.exportData.mock.calls[0]![1] as AbortSignal;
     unmount();
     expect(signal.aborted).toBe(true);

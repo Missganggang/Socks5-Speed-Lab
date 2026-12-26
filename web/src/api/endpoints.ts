@@ -94,5 +94,9 @@ export const getSettings = (signal?: AbortSignal) => api<SettingsView>('/api/set
 export const putSettings = (update: SettingsUpdate) => api<SettingsView>('/api/settings', { method: 'PUT', body: update });
 export const testTelegram = () => api<{ message_id: number; status: string }>('/api/settings/telegram/test', { method: 'POST' });
 export const resumeSpeed = () => api('/api/settings/speed/resume', { method: 'POST' });
-export const quickTest = (proxy: string, region: 'china' | 'global', timeout_seconds = 30) =>
-  api<QuickTestResult>('/api/quick-test', { method: 'POST', body: { proxy, region, timeout_seconds } });
+export const quickTest = (
+  proxy: string,
+  region: 'china' | 'global',
+  benchmark: 'china' | 'cloudflare' | 'aliyun' | 'tencent' | 'baidu',
+  timeout_seconds = 30,
+) => api<QuickTestResult>('/api/quick-test', { method: 'POST', body: { proxy, region, benchmark, timeout_seconds } });

@@ -221,6 +221,10 @@ code,
   gap: var(--space-1);
   padding-bottom: 1px;
 }
+.quick-test__benchmark {
+  flex: 0 1 250px;
+  margin: 0;
+}
 .quick-test__result {
   border-top: 1px solid var(--line-soft);
   padding: var(--space-4) var(--space-5) var(--space-5);

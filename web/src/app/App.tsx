@@ -50,7 +50,7 @@ function Shell() {
           <button
             type="button"
             className="icon-button settings-button"
-            aria-label="Settings"
+            aria-label="设置"
             onClick={() => setSettingsOpen(true)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -59,28 +59,28 @@ function Shell() {
             </svg>
           </button>
         </header>
-        <nav aria-label="Main">
+        <nav aria-label="主导航">
           <NavLink to="/overview">
             <Icon name="overview" />
-            Overview
+            概览
           </NavLink>
           <NavLink to="/proxies">
             <Icon name="proxies" />
-            Proxies
+            代理
           </NavLink>
           <NavLink to="/events">
             <Icon name="events" />
-            Events
+            事件
           </NavLink>
         </nav>
         <div className="sidebar__spacer" />
-        <p className="sidebar__note">Checks run on your schedules. Open a proxy to inspect its evidence.</p>
+        <p className="sidebar__note">测速任务按计划运行。打开代理可查看详细结果。</p>
       </aside>
       <main className="content" id="content">
         <Outlet />
       </main>
       {settingsOpen ? (
-        <Dialog title="Settings" onClose={() => setSettingsOpen(false)} className="dialog--settings">
+        <Dialog title="设置" onClose={() => setSettingsOpen(false)} className="dialog--settings">
           <SettingsPage />
         </Dialog>
       ) : null}
@@ -96,7 +96,7 @@ export function App() {
   if (state.status === 'loading') {
     return (
       <p className="loading" role="status">
-        Loading…
+        加载中…
       </p>
     );
   }

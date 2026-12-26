@@ -8,14 +8,14 @@ export interface Sort {
 }
 
 export const SORT_LABELS: Record<SortKey, string> = {
-  name: 'Proxy',
-  status: 'Status',
-  exit_ip: 'Exit IP',
-  location: 'Location',
-  network: 'Network',
-  latency: 'Latency',
-  speed: 'Download speed',
-  uptime: 'Uptime',
+  name: '代理',
+  status: '状态',
+  exit_ip: '出口 IP',
+  location: '位置',
+  network: '网络',
+  latency: '延迟',
+  speed: '下载速度',
+  uptime: '在线率',
 };
 
 /** Problems first when ascending. */

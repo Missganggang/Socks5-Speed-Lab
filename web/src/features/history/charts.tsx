@@ -83,10 +83,10 @@ export function LineChart({ title, unit, times, series, height = 180 }: LineChar
   const y = (v: number) => PAD.top + plotH - (v / top) * plotH;
 
   const withData = Math.max(0, ...series.map((s) => s.values.filter((v) => v !== null).length));
-  const range = all.length ? `${Math.min(...all).toFixed(1)} to ${Math.max(...all).toFixed(1)} ${unit}` : '';
+  const range = all.length ? `${Math.min(...all).toFixed(1)} 到 ${Math.max(...all).toFixed(1)} ${unit}` : '';
   const label = all.length
-    ? `${title}: ${withData} of ${n} intervals have samples, from ${range}.`
-    : `${title}: no samples in this period.`;
+    ? `${title}：${n} 个时间段中有 ${withData} 个包含样本，范围 ${range}。`
+    : `${title}：此时间段暂无样本。`;
 
   const ticks = [0, top / 2, top];
   const wanted = W < 480 ? [0, n - 1] : [0, Math.floor((n - 1) / 2), n - 1];
@@ -149,7 +149,7 @@ export function LineChart({ title, unit, times, series, height = 180 }: LineChar
         )}
       </svg>
       </div>
-      {all.length === 0 ? <p className="chart__empty">No samples in this period.</p> : null}
+      {all.length === 0 ? <p className="chart__empty">此时间段暂无样本。</p> : null}
     </figure>
   );
 }
@@ -167,23 +167,23 @@ function cellKind(p: AvailabilityPoint): CellKind {
 export function StateStrip({ points }: { points: AvailabilityPoint[] }) {
   const total = points.reduce((acc, p) => ({ up: acc.up + p.up, down: acc.down + p.down, ind: acc.ind + p.indeterminate }), { up: 0, down: 0, ind: 0 });
   const empty = points.filter((p) => p.samples === 0).length;
-  const label = `Availability: ${total.up} up, ${total.down} down, ${total.ind} indeterminate; ${empty} ${empty === 1 ? 'interval' : 'intervals'} without checks.`;
+  const label = `可用性：${total.up} 正常，${total.down} 异常，${total.ind} 待确认，${empty} 个时间段未检查。`;
   return (
     <figure className="chart">
       <figcaption>
-        <strong>Availability</strong>
+        <strong>可用性</strong>
         <span className="chart__legend">
           <span className="legend legend--up">
             <span className="legend__swatch" aria-hidden="true" />
-            Up
+            正常
           </span>
           <span className="legend legend--down">
             <span className="legend__swatch" aria-hidden="true" />
-            Down
+            异常
           </span>
           <span className="legend legend--indeterminate">
             <span className="legend__swatch" aria-hidden="true" />
-            Indeterminate
+            待确认
           </span>
         </span>
       </figcaption>
@@ -195,7 +195,7 @@ export function StateStrip({ points }: { points: AvailabilityPoint[] }) {
               key={i}
               data-cell={kind}
               className={`strip__cell strip__cell--${kind}`}
-              title={`${formatDateTime(p.t)}: ${kind === 'empty' ? 'no checks' : `${p.up} up, ${p.down} down, ${p.indeterminate} indeterminate`}`}
+              title={`${formatDateTime(p.t)}：${kind === 'empty' ? '未检查' : `${p.up} 正常，${p.down} 异常，${p.indeterminate} 待确认`}`}
             />
           );
         })}

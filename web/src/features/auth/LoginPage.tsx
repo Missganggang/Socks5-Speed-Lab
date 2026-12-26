@@ -4,14 +4,14 @@ import { useAuth } from '../../app/auth';
 
 function describe(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.code === 'invalid_credentials') return 'The password is not correct.';
-    if (err.code === 'rate_limited') return 'Too many attempts. Wait a minute and try again.';
+    if (err.code === 'invalid_credentials') return '密码不正确。';
+    if (err.code === 'rate_limited') return '尝试次数过多，请等待一分钟后重试。';
     if (err.code === 'not_initialized') {
-      return 'No administrator password is set yet. Reload this page to create it.';
+      return '尚未设置管理员密码，请刷新页面创建密码。';
     }
     return err.message;
   }
-  return 'Sign-in failed. Try again.';
+  return '登录失败，请重试。';
 }
 
 export function LoginPage() {
@@ -24,7 +24,7 @@ export function LoginPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (password === '') {
-      setError('Enter the administrator password.');
+      setError('请输入管理员密码。');
       return;
     }
     setBusy(true);
@@ -43,14 +43,14 @@ export function LoginPage() {
     <main className="login">
       <form className="login__card" onSubmit={(e) => void submit(e)} noValidate>
         <h1>Socks5 Speed Lab</h1>
-        <p className="muted">Sign in to test and monitor your SOCKS5 proxies.</p>
+        <p className="muted">登录后测试和监控 SOCKS5 代理。</p>
         {error ? (
           <p role="alert" className="notice notice--error">
             {error}
           </p>
         ) : null}
         <div className="field">
-          <label htmlFor={`${id}-password`}>Password</label>
+          <label htmlFor={`${id}-password`}>密码</label>
           <input
             id={`${id}-password`}
             type="password"
@@ -61,7 +61,7 @@ export function LoginPage() {
           />
         </div>
         <button type="submit" className="button button--primary button--block" disabled={busy}>
-          Sign in
+          登录
         </button>
       </form>
     </main>

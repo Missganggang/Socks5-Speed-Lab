@@ -83,15 +83,15 @@ export function ExportDialog({ proxies, proxyError, onRetryProxies, onClose }: P
     const start = new Date(from);
     const end = new Date(to);
     if (from === '' || to === '' || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-      setError('Enter a start and an end for the period.');
+      setError('请输入开始和结束时间。');
       return;
     }
     if (end.getTime() <= start.getTime()) {
-      setError('The end of the period must be later than its start.');
+      setError('结束时间必须晚于开始时间。');
       return;
     }
     if (selected.size === 0) {
-      setError('Select at least one proxy.');
+      setError('请至少选择一个代理。');
       return;
     }
     setBusy(true);
@@ -107,7 +107,7 @@ export function ExportDialog({ proxies, proxyError, onRetryProxies, onClose }: P
       onClose();
     } catch (err) {
       if (ctl.signal.aborted) return;
-      setError(err instanceof ApiError ? err.message : 'Could not create the export.');
+      setError(err instanceof ApiError ? err.message : '无法创建导出文件。');
     } finally {
       if (!ctl.signal.aborted) setBusy(false);
     }
@@ -116,13 +116,13 @@ export function ExportDialog({ proxies, proxyError, onRetryProxies, onClose }: P
   const fieldId = (key: string) => `${uid}-${key}`;
 
   return (
-    <Dialog title="Export events and checks" onClose={onClose} wide>
+    <Dialog title="导出事件和检查记录" onClose={onClose} wide>
       <form onSubmit={(e) => void submit(e)} noValidate className="form">
         {proxyError ? (
           <div role="alert" className="notice notice--error">
             <p>{proxyError}</p>
             <button type="button" className="button" onClick={onRetryProxies}>
-              Try again
+              重试
             </button>
           </div>
         ) : error ? (
@@ -133,18 +133,18 @@ export function ExportDialog({ proxies, proxyError, onRetryProxies, onClose }: P
 
         <div className="field-row">
           <div className="field field--grow">
-            <label htmlFor={fieldId('from')}>Start of the period</label>
+            <label htmlFor={fieldId('from')}>开始时间</label>
             <input id={fieldId('from')} type="datetime-local" step="1" value={from} onChange={(e) => setFrom(e.target.value)} />
           </div>
           <div className="field field--grow">
-            <label htmlFor={fieldId('to')}>End of the period</label>
+            <label htmlFor={fieldId('to')}>结束时间</label>
             <input id={fieldId('to')} type="datetime-local" step="1" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
         </div>
-        <p className="hint">Times are in this computer's time zone and are sent to the server in UTC.</p>
+        <p className="hint">时间使用本机时区，发送到服务器时会转换为 UTC。</p>
 
         <fieldset className="fieldset">
-          <legend>Proxies</legend>
+          <legend>代理</legend>
           <label className="check">
             <input
               ref={selectAll}
@@ -153,7 +153,7 @@ export function ExportDialog({ proxies, proxyError, onRetryProxies, onClose }: P
               disabled={proxies.length === 0}
               onChange={(e) => setSelected(e.target.checked ? new Set(proxies.map((p) => p.id)) : new Set())}
             />
-            Select all proxies
+            选择所有代理
           </label>
           {proxies.map((p) => (
             <label key={p.id} className="check">
@@ -161,22 +161,22 @@ export function ExportDialog({ proxies, proxyError, onRetryProxies, onClose }: P
               {p.name}
             </label>
           ))}
-          {proxies.length === 0 && !proxyError ? <p className="hint">There are no proxies to export.</p> : null}
+          {proxies.length === 0 && !proxyError ? <p className="hint">没有可导出的代理。</p> : null}
         </fieldset>
 
         <div className="notice">
-          <p>The file lists proxy names, addresses and exit IPs. Proxy names are user-written text, so read the file before sharing it.</p>
-          <p>Only history that Socks5 Speed Lab still stores is exported; older results are removed by the retention setting.</p>
-          <p>Events of deleted proxies are not included because they can no longer be attributed to a proxy.</p>
-          <p>Your browser chooses where the file is saved and may ask you to pick a location.</p>
+          <p>文件包含代理名称、地址和出口 IP。代理名称由用户填写，分享前请先检查文件内容。</p>
+          <p>仅导出 Socks5 Speed Lab 当前保留的历史记录，过期结果会按保留设置删除。</p>
+          <p>已删除代理的事件不会导出，因为无法再关联到代理。</p>
+          <p>浏览器会决定文件保存位置，可能会要求你选择目录。</p>
         </div>
 
         <div className="dialog__actions">
           <button type="button" className="button" onClick={onClose}>
-            Cancel
+            取消
           </button>
           <button type="submit" className="button button--primary" disabled={busy || proxyError !== null || proxies.length === 0}>
-            {busy ? 'Preparing…' : 'Download export'}
+            {busy ? '正在准备…' : '下载导出文件'}
           </button>
         </div>
       </form>

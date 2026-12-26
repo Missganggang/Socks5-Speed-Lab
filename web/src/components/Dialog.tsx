@@ -73,7 +73,7 @@ export function Dialog({ title, onClose, children, wide = false, className = '' 
       >
         <div className="dialog__header">
           <h2 id={titleId}>{title}</h2>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close dialog">
+          <button type="button" className="icon-button" onClick={onClose} aria-label="关闭对话框">
             ×
           </button>
         </div>

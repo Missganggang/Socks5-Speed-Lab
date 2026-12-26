@@ -12,7 +12,7 @@ function setup() {
       <RowMenu name="Alpha" paused={false} onToggleMonitoring={vi.fn()} onEdit={onEdit} onDelete={onDelete} />
     </div>,
   );
-  return { onEdit, onDelete, user: userEvent.setup(), more: screen.getByRole('button', { name: 'More actions for Alpha' }) };
+  return { onEdit, onDelete, user: userEvent.setup(), more: screen.getByRole('button', { name: '更多操作：Alpha' }) };
 }
 
 describe('RowMenu', () => {
@@ -20,8 +20,8 @@ describe('RowMenu', () => {
     const { user, more } = setup();
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     await user.click(more);
-    expect(screen.getByRole('menu', { name: 'Actions for Alpha' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Edit' })).toHaveFocus();
+    expect(screen.getByRole('menu', { name: '操作：Alpha' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: '编辑' })).toHaveFocus();
   });
 
   it('closes on Escape and returns focus to the button', async () => {
@@ -49,11 +49,11 @@ describe('RowMenu', () => {
     const { user, more, onDelete, onEdit } = setup();
     await user.click(more);
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('menuitem', { name: 'Pause' })).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: '暂停监控' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: '删除' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('menuitem', { name: 'Edit' })).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: '编辑' })).toHaveFocus();
     await user.keyboard('{ArrowUp}{Enter}');
     expect(onDelete).toHaveBeenCalledTimes(1);
     expect(onEdit).not.toHaveBeenCalled();

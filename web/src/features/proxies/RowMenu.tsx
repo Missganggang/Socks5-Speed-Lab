@@ -98,24 +98,24 @@ export function RowMenu({ name, onEdit, onDelete, paused, onToggleMonitoring }: 
         ref={button}
         type="button"
         className="button button--small"
-        aria-label={`More actions for ${name}`}
+        aria-label={`更多操作：${name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={toggle}
       >
-        More <span aria-hidden="true">▾</span>
+        更多 <span aria-hidden="true">▾</span>
       </button>
       {place ? createPortal(
-        <div ref={menu} id={menuId} role="menu" aria-label={`Actions for ${name}`} className="menu" style={place}>
+        <div ref={menu} id={menuId} role="menu" aria-label={`操作：${name}`} className="menu" style={place}>
           <button type="button" role="menuitem" className="menu__item" onClick={() => choose(onEdit)}>
-            Edit
+            编辑
           </button>
           <button type="button" role="menuitem" className="menu__item" onClick={() => choose(onToggleMonitoring)}>
-            {paused ? 'Resume' : 'Pause'}
+            {paused ? '恢复监控' : '暂停监控'}
           </button>
           <button type="button" role="menuitem" className="menu__item menu__item--danger" onClick={() => choose(onDelete)}>
-            Delete
+            删除
           </button>
         </div>,
         document.body,

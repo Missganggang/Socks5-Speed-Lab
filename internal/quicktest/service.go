@@ -5,6 +5,7 @@ package quicktest
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -18,9 +19,14 @@ import (
 )
 
 const (
-	RegionChina  = "china"
-	RegionGlobal = "global"
-	maxBodyBytes = 4 << 20
+	RegionChina         = "china"
+	RegionGlobal        = "global"
+	BenchmarkChina      = "china"
+	BenchmarkCloudflare = "cloudflare"
+	BenchmarkAliyun     = "aliyun"
+	BenchmarkTencent    = "tencent"
+	BenchmarkBaidu      = "baidu"
+	maxBodyBytes        = 4 << 20
 )
 
 type Target struct {
@@ -42,40 +48,71 @@ type Check struct {
 
 type Result struct {
 	Region       string  `json:"region"`
+	Benchmark    string  `json:"benchmark"`
 	Reachable    bool    `json:"reachable"`
 	ExitIP       string  `json:"exit_ip,omitempty"`
+	ExitIPError  string  `json:"exit_ip_error,omitempty"`
 	AverageMS    float64 `json:"average_ms"`
 	DownloadMbps float64 `json:"download_mbps"`
 	Checks       []Check `json:"checks"`
 }
 
-var targets = map[string][]Target{
+var latencyTargets = map[string][]Target{
 	RegionChina: {
 		{Name: "百度连通性", URL: "https://www.baidu.com/favicon.ico", Kind: "latency"},
 		{Name: "腾讯连通性", URL: "https://www.qq.com/favicon.ico", Kind: "latency"},
-		{Name: "Cloudflare 下载基准", URL: "https://speed.cloudflare.com/__down?bytes=1048576", Kind: "download"},
 	},
 	RegionGlobal: {
 		{Name: "Google 连通性", URL: "https://www.google.com/generate_204", Kind: "latency"},
 		{Name: "Cloudflare 连通性", URL: "https://www.cloudflare.com/cdn-cgi/trace", Kind: "latency"},
+	},
+}
+
+var downloadBenchmarks = map[string][]Target{
+	BenchmarkChina: {
+		{Name: "阿里云下载基准", URL: "https://developer.aliyun.com/", Kind: "download"},
+		{Name: "腾讯云下载基准", URL: "https://cloud.tencent.com/", Kind: "download"},
+		{Name: "百度下载基准", URL: "https://www.baidu.com/", Kind: "download"},
+	},
+	BenchmarkCloudflare: {
 		{Name: "Cloudflare 下载基准", URL: "https://speed.cloudflare.com/__down?bytes=1048576", Kind: "download"},
+	},
+	BenchmarkAliyun: {
+		{Name: "阿里云下载基准", URL: "https://developer.aliyun.com/", Kind: "download"},
+	},
+	BenchmarkTencent: {
+		{Name: "腾讯云下载基准", URL: "https://cloud.tencent.com/", Kind: "download"},
+	},
+	BenchmarkBaidu: {
+		{Name: "百度下载基准", URL: "https://www.baidu.com/", Kind: "download"},
 	},
 }
 
 // Run tests one proxy through the selected fixed target profile. The proxy
 // password is held only in the parsed request and is never included in Result.
-func Run(ctx context.Context, rawProxy, region string, timeout time.Duration) (Result, error) {
+func Run(ctx context.Context, rawProxy, region, benchmark string, timeout time.Duration) (Result, error) {
 	region = strings.ToLower(strings.TrimSpace(region))
 	if region == "" {
 		region = RegionChina
 	}
-	if _, ok := targets[region]; !ok {
+	if _, ok := latencyTargets[region]; !ok {
 		return Result{}, errors.New("测速区域只能是 china 或 global")
 	}
 	if timeout < 5*time.Second || timeout > 120*time.Second {
 		return Result{}, errors.New("测速超时时间需在 5 到 120 秒之间")
 	}
-	rawProxy = normalizeSOCKS5H(rawProxy)
+	benchmark = strings.ToLower(strings.TrimSpace(benchmark))
+	if benchmark == "" {
+		if region == RegionGlobal {
+			benchmark = BenchmarkCloudflare
+		} else {
+			benchmark = BenchmarkChina
+		}
+	}
+	if _, ok := downloadBenchmarks[benchmark]; !ok {
+		return Result{}, errors.New("下载基准只能是 china、cloudflare、aliyun、tencent 或 baidu")
+	}
+	rawProxy = normalizeSOCKS5(rawProxy)
 	p, err := proxy.ParseLine(rawProxy, domain.ProtocolSOCKS5)
 	if err != nil {
 		return Result{}, errors.New("SOCKS5 地址格式无效")
@@ -89,13 +126,17 @@ func Run(ctx context.Context, rawProxy, region string, timeout time.Duration) (R
 	}
 	defer client.CloseIdleConnections()
 
-	result := Result{Region: region}
+	result := Result{Region: region, Benchmark: benchmark}
 	ipCtx, cancelIP := childTimeout(ctx, 8*time.Second)
 	if ip, ipErr := exitIP(ipCtx, client); ipErr == nil {
 		result.ExitIP = ip
+	} else {
+		result.ExitIPError = compactError(ipErr)
 	}
 	cancelIP()
-	for _, target := range targets[region] {
+	checks := append([]Target{}, latencyTargets[region]...)
+	checks = append(checks, downloadBenchmarks[benchmark]...)
+	for _, target := range checks {
 		stageCtx, cancel := childTimeout(ctx, 12*time.Second)
 		result.Checks = append(result.Checks, checkTarget(stageCtx, client, target))
 		cancel()
@@ -104,7 +145,7 @@ func Run(ctx context.Context, rawProxy, region string, timeout time.Duration) (R
 	return result, nil
 }
 
-func normalizeSOCKS5H(raw string) string {
+func normalizeSOCKS5(raw string) string {
 	trimmed := strings.TrimSpace(raw)
 	if strings.HasPrefix(strings.ToLower(trimmed), "socks5h://") {
 		return "socks5://" + trimmed[len("socks5h://"):]
@@ -123,27 +164,56 @@ func childTimeout(parent context.Context, maximum time.Duration) (context.Contex
 }
 
 func exitIP(ctx context.Context, client *http.Client) (string, error) {
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.ipify.org", nil)
-	if err != nil {
-		return "", err
+	endpoints := []string{
+		"https://api.ipify.org",
+		"https://checkip.amazonaws.com/",
+		"https://api64.ipify.org",
+		"https://ipinfo.io/ip",
+		"https://ip.sb/",
 	}
-	response, err := client.Do(request)
-	if err != nil {
-		return "", err
+	var lastErr error
+	for _, endpoint := range endpoints {
+		attemptCtx, cancel := childTimeout(ctx, 2*time.Second)
+		request, err := http.NewRequestWithContext(attemptCtx, http.MethodGet, endpoint, nil)
+		if err != nil {
+			cancel()
+			lastErr = err
+			continue
+		}
+		request.Header.Set("Accept", "text/plain, application/json")
+		response, err := client.Do(request)
+		if err != nil {
+			cancel()
+			lastErr = err
+			continue
+		}
+		data, readErr := io.ReadAll(io.LimitReader(response.Body, 4096))
+		response.Body.Close()
+		cancel()
+		if readErr != nil {
+			lastErr = readErr
+			continue
+		}
+		if response.StatusCode < 200 || response.StatusCode >= 300 {
+			lastErr = fmt.Errorf("HTTP %d", response.StatusCode)
+			continue
+		}
+		ip := strings.TrimSpace(string(data))
+		var payload struct {
+			IP string `json:"ip"`
+		}
+		if strings.HasPrefix(ip, "{") && json.Unmarshal(data, &payload) == nil {
+			ip = strings.TrimSpace(payload.IP)
+		}
+		if net.ParseIP(ip) != nil {
+			return ip, nil
+		}
+		lastErr = errors.New("出口 IP 格式无效")
 	}
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("HTTP %d", response.StatusCode)
+	if lastErr == nil {
+		lastErr = errors.New("出口 IP 查询失败")
 	}
-	data, err := io.ReadAll(io.LimitReader(response.Body, 128))
-	if err != nil {
-		return "", err
-	}
-	ip := strings.TrimSpace(string(data))
-	if net.ParseIP(ip) == nil {
-		return "", errors.New("出口 IP 格式无效")
-	}
-	return ip, nil
+	return "", lastErr
 }
 
 func checkTarget(ctx context.Context, client *http.Client, target Target) Check {

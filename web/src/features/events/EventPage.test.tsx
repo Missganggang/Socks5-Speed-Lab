@@ -31,17 +31,17 @@ function mount() {
 }
 
 describe('describeDelivery', () => {
-  it('states every delivery outcome in plain English', () => {
-    expect(describeDelivery({ status: 'none', attempts: 0, last_error: '', delivered_at: null })).toBe('No notification');
-    expect(describeDelivery({ status: 'pending', attempts: 0, last_error: '', delivered_at: null })).toBe('Waiting to send');
+  it('states every delivery outcome in Chinese', () => {
+    expect(describeDelivery({ status: 'none', attempts: 0, last_error: '', delivered_at: null })).toBe('未发送通知');
+    expect(describeDelivery({ status: 'pending', attempts: 0, last_error: '', delivered_at: null })).toBe('等待发送');
     expect(describeDelivery({ status: 'pending', attempts: 2, last_error: 'timeout', delivered_at: null })).toBe(
-      'Waiting to retry, 2 attempts so far: Telegram did not answer in time',
+      '等待重试，已尝试 2 次：Telegram 响应超时',
     );
     expect(describeDelivery({ status: 'failed', attempts: 5, last_error: 'forbidden', delivered_at: null })).toBe(
-      'Not sent after 5 attempts: The bot was blocked or cannot post to the chat',
+      '5 次尝试后仍未发送：机器人已被屏蔽，或无法在该聊天中发言',
     );
-    expect(describeDelivery({ status: 'failed', attempts: 5, last_error: 'surprising', delivered_at: null })).toBe('Not sent after 5 attempts: Sending failed');
-    expect(describeDelivery({ status: 'delivered', attempts: 1, last_error: '', delivered_at: new Date().toISOString() })).toMatch(/^Sent to Telegram /);
+    expect(describeDelivery({ status: 'failed', attempts: 5, last_error: 'surprising', delivered_at: null })).toBe('5 次尝试后仍未发送：发送失败');
+    expect(describeDelivery({ status: 'delivered', attempts: 1, last_error: '', delivered_at: new Date().toISOString() })).toMatch(/^已发送到 Telegram /);
   });
 });
 
@@ -62,26 +62,26 @@ describe('EventPage', () => {
     mount();
     const table = await screen.findByRole('table');
     const rows = within(table).getAllByRole('row').slice(1);
-    expect(within(rows[0]!).getByText('Recovered')).toBeInTheDocument();
+    expect(within(rows[0]!).getByText('已恢复')).toBeInTheDocument();
     expect(within(rows[0]!).getByRole('link', { name: 'Alpha' })).toHaveAttribute('href', '/proxies/1');
-    expect(within(rows[0]!).getByText(/Not sent after 5 attempts: Telegram asked to slow down/)).toBeInTheDocument();
-    expect(within(rows[1]!).getByText('Went down')).toBeInTheDocument();
-    expect(within(rows[1]!).getByText('Deleted proxy')).toBeInTheDocument();
+    expect(within(rows[0]!).getByText(/5 次尝试后仍未发送：Telegram 要求降低发送频率/)).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('已异常')).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('代理已删除')).toBeInTheDocument();
   });
 
   it('invites the user to wait when there are no events', async () => {
     e.listEvents.mockResolvedValue({ events: [], next_cursor: null });
     mount();
-    expect(await screen.findByText('No events yet')).toBeInTheDocument();
+    expect(await screen.findByText('暂无事件')).toBeInTheDocument();
   });
 
   it('applies the type and proxy filters', async () => {
     e.listEvents.mockResolvedValue({ events: [ev(1)], next_cursor: null });
     const user = mount();
     await screen.findByRole('table');
-    await user.selectOptions(screen.getByLabelText('Event type'), 'proxy_recovered');
+    await user.selectOptions(screen.getByLabelText('事件类型'), 'proxy_recovered');
     await waitFor(() => expect(e.listEvents).toHaveBeenLastCalledWith(expect.objectContaining({ kinds: ['proxy_recovered'], proxyId: null }), expect.anything()));
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Proxy' }), '2');
+    await user.selectOptions(await screen.findByRole('combobox', { name: '代理' }), '2');
     await waitFor(() => expect(e.listEvents).toHaveBeenLastCalledWith(expect.objectContaining({ proxyId: 2 }), expect.anything()));
   });
 
@@ -91,10 +91,10 @@ describe('EventPage', () => {
       .mockResolvedValueOnce({ events: [ev(2), ev(1)], next_cursor: null });
     const user = mount();
     await screen.findByRole('table');
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: '加载更多' }));
     await waitFor(() => expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(4)); // header + 3 events
     expect(e.listEvents).toHaveBeenLastCalledWith(expect.objectContaining({ cursor: 'cur-1' }), expect.any(AbortSignal));
-    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '加载更多' })).not.toBeInTheDocument();
   });
 
   it('ignores a load-more response from the previous filter generation', async () => {
@@ -111,8 +111,8 @@ describe('EventPage', () => {
     });
     const user = mount();
     await screen.findByRole('table');
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
-    await user.selectOptions(screen.getByLabelText('Event type'), 'proxy_recovered');
+    await user.click(screen.getByRole('button', { name: '加载更多' }));
+    await user.selectOptions(screen.getByLabelText('事件类型'), 'proxy_recovered');
     expect(await screen.findByText('New filter event')).toBeInTheDocument();
 
     await act(async () => {
@@ -121,7 +121,7 @@ describe('EventPage', () => {
     });
 
     expect(screen.queryByText('Stale old-filter event')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '加载更多' })).not.toBeInTheDocument();
   });
 
   it('keeps events displaced from the refreshed head before the loaded tail', async () => {
@@ -133,7 +133,7 @@ describe('EventPage', () => {
       .mockResolvedValueOnce({ events: page(110, 61), next_cursor: 'head-2' });
     const user = mount();
     await screen.findByRole('table');
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: '加载更多' }));
     await waitFor(() => expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(101));
 
     await act(async () => {
@@ -164,14 +164,14 @@ describe('EventPage', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await waitFor(() => expect(e.listEvents).toHaveBeenCalledTimes(2));
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: '加载更多' }));
     await waitFor(() => expect(e.listEvents).toHaveBeenCalledTimes(3));
 
     await act(async () => {
       resolveRefresh({ events: [ev(5), ev(4)], next_cursor: 'head-2' });
       await refresh;
     });
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    await user.click(screen.getByRole('button', { name: '加载更多' }));
     await waitFor(() => expect(e.listEvents).toHaveBeenCalledTimes(4));
     expect(e.listEvents).toHaveBeenLastCalledWith(expect.objectContaining({ cursor: 'tail-1' }), expect.any(AbortSignal));
   });
@@ -179,25 +179,25 @@ describe('EventPage', () => {
   it('shows errors in an alert', async () => {
     e.listEvents.mockRejectedValue(new Error('x'));
     mount();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load events.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('无法加载事件。');
   });
 
   it('opens the export dialog with warnings about the file contents', async () => {
     e.listEvents.mockResolvedValue({ events: [], next_cursor: null });
     const user = mount();
-    await user.click(await screen.findByRole('button', { name: 'Export data' }));
-    expect(await screen.findByRole('dialog', { name: 'Export events and checks' })).toBeInTheDocument();
-    expect(screen.getByText(/exit IP/)).toBeInTheDocument();
-    expect(screen.getByText(/deleted proxies/)).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: '导出数据' }));
+    expect(await screen.findByRole('dialog', { name: '导出事件和检查记录' })).toBeInTheDocument();
+    expect(screen.getByText(/出口 IP/)).toBeInTheDocument();
+    expect(screen.getByText(/已删除代理/)).toBeInTheDocument();
   });
 
   it('offers to reload the proxy list when the export cannot read it', async () => {
     e.listProxies.mockRejectedValue(new Error('x'));
     e.listEvents.mockResolvedValue({ events: [], next_cursor: null });
     const user = mount();
-    await user.click(await screen.findByRole('button', { name: 'Export data' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load proxies.');
-    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await user.click(await screen.findByRole('button', { name: '导出数据' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('无法加载代理列表。');
+    await user.click(screen.getByRole('button', { name: '重试' }));
     await waitFor(() => expect(e.listProxies).toHaveBeenCalledTimes(2));
   });
 });

@@ -19,14 +19,14 @@ Self-hosted monitor for up to 100 HTTP, HTTPS and SOCKS5 proxies on your local n
 - Exit-IP country, city and network with no account or key. Several public sources (GeoJS, ipwho.is, ipapi.co, ip.sb, ipinfo.io) can be chosen in the settings, or tried in turn. They are asked **through the proxy itself**, so they see only the proxy's address, never yours.
 - History with latency and speed charts, incidents, and Telegram notifications.
 - Import proxies from a list, with a preview and duplicate detection.
-- English-only web interface in a restrained macOS-like style: light, dark or system theme, usable on a phone.
+- 中文 Web 界面，采用简洁的 macOS 风格，支持浅色、深色或跟随系统主题，并适配手机屏幕。
 - Single administrator, passwords hashed with Argon2id, stored proxy and bot secrets encrypted at rest, secrets never returned by the API.
 
-## Quick SOCKS5 test
+## 快速 SOCKS5 测速
 
-The Overview page includes a one-off test card for the workflow where you paste one SOCKS5 address and run a test immediately. It accepts `socks5://user:password@host:port`, `socks5h://...` and the bare `host:port` form. Credentials are used for the request and are not stored in the quick-test result.
+概览页提供快速测速卡片。支持 `socks5://user:password@host:port`、`socks5h://...`、裸 `host:port`，以及代理商常见的 `host|port|username|password|expiry` 和 `host:port:username:password[:expiry]` 格式。到期时间只做格式校验，不参与连接，账号密码不会写入快速测速结果。
 
-The region selector defaults to **中国版** (`china`). It checks Baidu and Tencent reachability plus a bounded Cloudflare download sample. **海外版** (`global`) checks Google, Cloudflare and the same download sample. The backend keeps the target list fixed to prevent the panel from becoming an arbitrary server-side request proxy. Results show the exit IP, average latency, download Mbps and each target's status.
+区域默认为 **中国版** (`china`)，默认使用中国综合下载基准并检测阿里云、腾讯云和百度。**海外版** (`global`) 默认使用 Cloudflare 下载基准。下载基准也可以手动选择阿里云、腾讯云、百度或 Cloudflare。后端目标列表固定，避免面板变成任意请求代理。结果会显示出口 IP、平均延迟、下载 Mbps 和每个目标的状态。如果出口 IP 服务不可用，结果会列出失败原因并继续完成其他测速。
 
 Quick tests are authenticated and limited to two concurrent runs. The existing scheduled monitoring and history pages continue to use ProxyWard's Cloudflare speed provider. Configure a trusted reverse proxy and HTTPS before exposing the panel to the public internet.
 

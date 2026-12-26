@@ -43,10 +43,10 @@ describe('OverviewPage', () => {
 
   it('reconciles counts and lists actionable problems from live proxy state', async () => {
     mount();
-    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
-    expect(await screen.findByText('2 proxies · 2 checked in the last 24 hours')).toBeInTheDocument();
-    expect(screen.getByText('Observation coverage')).toBeInTheDocument();
-    expect(screen.getByText('Needs attention')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '概览' })).toBeInTheDocument();
+    expect(await screen.findByText('2 个代理 · 过去24小时已检查 2 次')).toBeInTheDocument();
+    expect(screen.getByText('监控覆盖率')).toBeInTheDocument();
+    expect(screen.getByText('需要关注')).toBeInTheDocument();
     expect(screen.getByText('The proxy rejected the credentials.')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Rejected gateway' })[0]).toHaveAttribute('href', '/proxies/2');
     expect(screen.getAllByRole('link', { name: 'Office gateway' })[0]).toHaveAttribute('href', '/proxies/1');
@@ -55,7 +55,7 @@ describe('OverviewPage', () => {
   it('says plainly when there are no proxies yet', async () => {
     e.listProxies.mockResolvedValue({ proxies: [], limit: 100, geo_configured: false });
     mount();
-    expect(await screen.findByText('No proxies yet. Add one to start collecting evidence.')).toBeInTheDocument();
+    expect(await screen.findByText('暂时没有代理，请先添加一个开始收集数据。')).toBeInTheDocument();
   });
 
   it('keeps the last data and offers a retry after a failed refresh', async () => {
@@ -64,7 +64,7 @@ describe('OverviewPage', () => {
     mount();
     const user = userEvent.setup();
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.');
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: '重试' }));
     expect(await screen.findByText('The proxy rejected the credentials.')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });

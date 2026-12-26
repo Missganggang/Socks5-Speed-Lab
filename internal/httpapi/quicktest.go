@@ -13,6 +13,7 @@ import (
 type quickTestRequest struct {
 	Proxy          string `json:"proxy"`
 	Region         string `json:"region"`
+	Benchmark      string `json:"benchmark"`
 	TimeoutSeconds int    `json:"timeout_seconds"`
 }
 
@@ -26,7 +27,7 @@ func (s *Server) quickTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.Proxy) == "" {
-		apierr.Write(w, http.StatusUnprocessableEntity, "validation_failed", "Please enter a SOCKS5 address.", map[string]string{"proxy": "A SOCKS5 address is required."})
+		apierr.Write(w, http.StatusUnprocessableEntity, "validation_failed", "请输入 SOCKS5 地址。", map[string]string{"proxy": "必须填写 SOCKS5 地址。"})
 		return
 	}
 	timeout := 30
@@ -34,21 +35,21 @@ func (s *Server) quickTest(w http.ResponseWriter, r *http.Request) {
 		timeout = in.TimeoutSeconds
 	}
 	if timeout < 5 || timeout > 120 {
-		apierr.Write(w, http.StatusUnprocessableEntity, "validation_failed", "The timeout is outside the allowed range.", map[string]string{"timeout_seconds": "Use a value from 5 to 120 seconds."})
+		apierr.Write(w, http.StatusUnprocessableEntity, "validation_failed", "测速超时时间不在允许范围内。", map[string]string{"timeout_seconds": "请输入 5 到 120 秒之间的数值。"})
 		return
 	}
 	select {
 	case s.quickTestSem <- struct{}{}:
 		defer func() { <-s.quickTestSem }()
 	default:
-		apierr.Write(w, http.StatusTooManyRequests, "busy", "Two quick tests are already running. Try again shortly.", nil)
+		apierr.Write(w, http.StatusTooManyRequests, "busy", "当前已有两个测速任务，请稍后再试。", nil)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), time.Duration(timeout+5)*time.Second)
 	defer cancel()
-	result, err := quicktest.Run(ctx, in.Proxy, in.Region, time.Duration(timeout)*time.Second)
+	result, err := quicktest.Run(ctx, in.Proxy, in.Region, in.Benchmark, time.Duration(timeout)*time.Second)
 	if err != nil {
-		apierr.Write(w, http.StatusUnprocessableEntity, "validation_failed", "The SOCKS5 address could not be tested.", map[string]string{"proxy": err.Error()})
+		apierr.Write(w, http.StatusUnprocessableEntity, "validation_failed", "SOCKS5 地址无法完成测速。", map[string]string{"proxy": err.Error()})
 		return
 	}
 	apierr.JSON(w, http.StatusOK, result)

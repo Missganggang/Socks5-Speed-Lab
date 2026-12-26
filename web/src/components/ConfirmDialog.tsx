@@ -21,7 +21,7 @@ export function ConfirmDialog({ title, message, confirmLabel, danger = false, on
     try {
       await onConfirm();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
+      setError(err instanceof Error ? err.message : '操作失败，请重试。');
       setBusy(false);
     }
   };
@@ -37,7 +37,7 @@ export function ConfirmDialog({ title, message, confirmLabel, danger = false, on
         ) : null}
         <div className="dialog__actions">
           <button type="button" className="button" onClick={onClose} data-autofocus>
-            Cancel
+            取消
           </button>
           <button type="button" className={`button ${danger ? 'button--danger-solid' : 'button--primary'}`} disabled={busy} onClick={() => void confirm()}>
             {confirmLabel}

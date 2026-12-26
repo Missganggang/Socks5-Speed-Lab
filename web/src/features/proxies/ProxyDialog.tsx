@@ -62,12 +62,12 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
 
   const validate = (): Record<string, string> => {
     const e: Record<string, string> = {};
-    if (host.trim() === '') e.host = 'Enter the proxy host.';
+    if (host.trim() === '') e.host = '请输入代理主机。';
     const p = Number(port);
-    if (port.trim() === '' || !Number.isInteger(p) || p < 1 || p > 65535) e.port = 'Enter a port from 1 to 65535.';
-    if (auth && username.trim() === '') e.username = 'Enter the username.';
-    if (!validInterval(availability)) e.availability_schedule = 'Enter an interval from 1 minute to 7 days.';
-    if (!validInterval(speed)) e.speed_schedule = 'Enter an interval from 1 minute to 7 days.';
+    if (port.trim() === '' || !Number.isInteger(p) || p < 1 || p > 65535) e.port = '请输入 1 到 65535 之间的端口。';
+    if (auth && username.trim() === '') e.username = '请输入用户名。';
+    if (!validInterval(availability)) e.availability_schedule = '请输入 1 分钟到 7 天之间的间隔。';
+    if (!validInterval(speed)) e.speed_schedule = '请输入 1 分钟到 7 天之间的间隔。';
     return e;
   };
 
@@ -106,11 +106,11 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
       if (err instanceof ApiError && err.status === 422 && err.code === 'validation_failed' && Object.keys(err.fields).length > 0) {
         setErrors(err.fields);
       } else if (err instanceof ApiError && err.code === 'duplicate') {
-        setFormError('A proxy with the same address and credentials already exists.');
+        setFormError('相同地址和凭据的代理已存在。');
       } else if (err instanceof ApiError && err.code === 'record_limit') {
-        setFormError('At most 100 proxies can be stored. Delete one before adding another.');
+        setFormError('最多可保存 100 个代理，请先删除一个再添加。');
       } else {
-        setFormError(err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
+        setFormError(err instanceof ApiError ? err.message : '操作失败，请重试。');
       }
     } finally {
       setSaving(false);
@@ -127,7 +127,7 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
   const describedBy = (key: string) => (errors[key] ? `${fieldId(key)}-error` : undefined);
 
   return (
-    <Dialog title={editing ? 'Edit proxy' : 'Add proxy'} onClose={onClose}>
+    <Dialog title={editing ? '编辑代理' : '添加代理'} onClose={onClose}>
       <form onSubmit={(e) => void submit(e)} noValidate className="form">
         {formError ? (
           <p role="alert" className="notice notice--error">
@@ -136,14 +136,14 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
         ) : null}
 
         <div className="field">
-          <label htmlFor={fieldId('name')}>Name</label>
-          <input id={fieldId('name')} value={name} onChange={(e) => setName(e.target.value)} placeholder="Defaults to host:port" autoComplete="off" aria-describedby={describedBy('name')} />
+          <label htmlFor={fieldId('name')}>名称</label>
+          <input id={fieldId('name')} value={name} onChange={(e) => setName(e.target.value)} placeholder="默认使用主机:端口" autoComplete="off" aria-describedby={describedBy('name')} />
           {errorFor('name')}
         </div>
 
         <div className="field-row">
           <div className="field">
-            <label htmlFor={fieldId('protocol')}>Protocol</label>
+            <label htmlFor={fieldId('protocol')}>协议</label>
             <select id={fieldId('protocol')} value={protocol} onChange={(e) => setProtocol(e.target.value as Protocol)}>
               <option value="http">HTTP</option>
               <option value="https">HTTPS</option>
@@ -152,68 +152,68 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
             {errorFor('protocol')}
           </div>
           <div className="field field--grow">
-            <label htmlFor={fieldId('host')}>Host</label>
-            <input id={fieldId('host')} value={host} onChange={(e) => setHost(e.target.value)} placeholder="10.0.0.5 or proxy.example.com" autoComplete="off" spellCheck={false} aria-invalid={errors.host ? true : undefined} aria-describedby={describedBy('host')} data-autofocus />
+            <label htmlFor={fieldId('host')}>主机</label>
+            <input id={fieldId('host')} value={host} onChange={(e) => setHost(e.target.value)} placeholder="10.0.0.5 或 proxy.example.com" autoComplete="off" spellCheck={false} aria-invalid={errors.host ? true : undefined} aria-describedby={describedBy('host')} data-autofocus />
             {errorFor('host')}
           </div>
           <div className="field field--port">
-            <label htmlFor={fieldId('port')}>Port</label>
+            <label htmlFor={fieldId('port')}>端口</label>
             <input id={fieldId('port')} value={port} onChange={(e) => setPort(e.target.value)} inputMode="numeric" autoComplete="off" aria-invalid={errors.port ? true : undefined} aria-describedby={describedBy('port')} />
             {errorFor('port')}
           </div>
         </div>
 
         <div className="field">
-          <label htmlFor={fieldId('tags')}>Tags</label>
-          <input id={fieldId('tags')} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Separate with commas" autoComplete="off" aria-describedby={describedBy('tags')} />
+          <label htmlFor={fieldId('tags')}>标签</label>
+          <input id={fieldId('tags')} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="用逗号分隔" autoComplete="off" aria-describedby={describedBy('tags')} />
           {errorFor('tags')}
         </div>
 
         <fieldset className="fieldset">
-          <legend>Authentication</legend>
+          <legend>认证</legend>
           <label className="check">
             <input type="checkbox" checked={auth} onChange={(e) => setAuth(e.target.checked)} />
-            Use authentication
+            使用认证
           </label>
           {auth ? (
             <>
               <div className="field-row">
                 <div className="field field--grow">
-                  <label htmlFor={fieldId('username')}>Username</label>
+                  <label htmlFor={fieldId('username')}>用户名</label>
                   <input id={fieldId('username')} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" spellCheck={false} aria-invalid={errors.username ? true : undefined} aria-describedby={describedBy('username')} />
                   {errorFor('username')}
                 </div>
                 <div className="field field--grow">
-                  <label htmlFor={fieldId('password')}>Password</label>
+                  <label htmlFor={fieldId('password')}>密码</label>
                   <input id={fieldId('password')} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" disabled={emptyPassword} aria-describedby={`${fieldId('password-hint')} ${describedBy('password') ?? ''}`.trim()} />
                   {errorFor('password')}
                 </div>
               </div>
               <p id={fieldId('password-hint')} className="hint">
                 {proxy?.auth_enabled && proxy.has_password
-                  ? 'A password is stored. Leave this blank to keep it, or type a new one to replace it.'
-                  : 'The password is stored encrypted and is never shown again.'}
+                  ? '已保存密码。留空可保留原密码，输入新密码可替换。'
+                  : '密码会加密保存，之后不会再次显示。'}
               </p>
               <label className="check">
                 <input type="checkbox" checked={emptyPassword} onChange={(e) => { setEmptyPassword(e.target.checked); if (e.target.checked) setPassword(''); }} />
-                Use an empty password
+                使用空密码
               </label>
             </>
           ) : null}
         </fieldset>
 
         <fieldset className="fieldset">
-          <legend>Schedules for this proxy</legend>
-          <ScheduleField idPrefix={fieldId('avail')} label="Availability checks" groupLabel="Availability schedule" state={availability} onChange={setAvailability} error={errors.availability_schedule} />
-          <ScheduleField idPrefix={fieldId('speed')} label="Speed tests" groupLabel="Speed schedule" state={speed} onChange={setSpeed} error={errors.speed_schedule} />
+          <legend>此代理的计划</legend>
+          <ScheduleField idPrefix={fieldId('avail')} label="可用性检查" groupLabel="可用性计划" state={availability} onChange={setAvailability} error={errors.availability_schedule} />
+          <ScheduleField idPrefix={fieldId('speed')} label="速度测试" groupLabel="测速计划" state={speed} onChange={setSpeed} error={errors.speed_schedule} />
         </fieldset>
 
         <div className="dialog__actions">
           <button type="button" className="button" onClick={onClose}>
-            Cancel
+            取消
           </button>
           <button type="submit" className="button button--primary" disabled={saving}>
-            {editing ? 'Save changes' : 'Add proxy'}
+            {editing ? '保存修改' : '添加代理'}
           </button>
         </div>
       </form>
@@ -239,21 +239,21 @@ function ScheduleField(props: {
         value={state.mode}
         onChange={(e) => onChange({ ...state, mode: e.target.value as Mode })}
       >
-        <option value="inherit">Use the global setting</option>
-        <option value="on">Always on for this proxy</option>
-        <option value="off">Off for this proxy</option>
+        <option value="inherit">使用全局设置</option>
+        <option value="on">此代理始终开启</option>
+        <option value="off">此代理关闭</option>
       </select>
       {state.mode !== 'inherit' ? (
         <div role="group" aria-label={groupLabel} className="field-row field-row--tight">
           <div className="field field--port">
-            <label htmlFor={`${idPrefix}-value`}>Every</label>
+            <label htmlFor={`${idPrefix}-value`}>每隔</label>
             <input id={`${idPrefix}-value`} value={state.value} onChange={(e) => onChange({ ...state, value: e.target.value })} inputMode="numeric" aria-describedby={error ? errId : undefined} />
           </div>
           <div className="field">
-            <label htmlFor={`${idPrefix}-unit`}>Unit</label>
+            <label htmlFor={`${idPrefix}-unit`}>单位</label>
             <select id={`${idPrefix}-unit`} value={state.unit} onChange={(e) => onChange({ ...state, unit: e.target.value as IntervalUnit })}>
-              <option value="minutes">minutes</option>
-              <option value="hours">hours</option>
+              <option value="minutes">分钟</option>
+              <option value="hours">小时</option>
             </select>
           </div>
         </div>

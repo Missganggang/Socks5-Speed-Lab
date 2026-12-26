@@ -29,7 +29,7 @@ function usePagedHistory<T>(proxyId: number, fetcher: Fetcher<T>, refreshKey: st
         setLoaded(true);
       } catch (err) {
         if (gen !== generation.current) return;
-        setError(err instanceof ApiError ? err.message : 'Could not load the history.');
+        setError(err instanceof ApiError ? err.message : '无法加载历史记录。');
       } finally {
         if (gen === generation.current) setLoading(false);
       }
@@ -56,10 +56,10 @@ function Footer({ hook, noun }: { hook: { loading: boolean; error: string | null
           {hook.error}
         </p>
       ) : null}
-      {hook.loaded && hook.items.length === 0 && !hook.error ? <p className="muted">No {noun} recorded yet.</p> : null}
+      {hook.loaded && hook.items.length === 0 && !hook.error ? <p className="muted">暂无{noun}记录。</p> : null}
       {hook.hasMore ? (
         <button type="button" className="button" disabled={hook.loading} onClick={hook.more}>
-          Load more
+          加载更多
         </button>
       ) : null}
     </>
@@ -73,15 +73,15 @@ export function AvailabilityHistory({ proxyId, refreshKey }: { proxyId: number; 
       {hook.items.length > 0 ? (
         <div className="table-scroll">
           <table className="table table--compact">
-            <caption className="visually-hidden">Availability history</caption>
+            <caption className="visually-hidden">可用性历史</caption>
             <thead>
               <tr>
-                <th scope="col">Time</th>
-                <th scope="col">State</th>
-                <th scope="col">Latency</th>
-                <th scope="col">Exit IP</th>
-                <th scope="col">Checked with</th>
-                <th scope="col">Details</th>
+                <th scope="col">时间</th>
+                <th scope="col">状态</th>
+                <th scope="col">延迟</th>
+                <th scope="col">出口 IP</th>
+                <th scope="col">检测方式</th>
+                <th scope="col">详情</th>
               </tr>
             </thead>
             <tbody>
@@ -101,7 +101,7 @@ export function AvailabilityHistory({ proxyId, refreshKey }: { proxyId: number; 
           </table>
         </div>
       ) : null}
-      <Footer hook={hook} noun="availability checks" />
+      <Footer hook={hook} noun="可用性检查" />
     </div>
   );
 }
@@ -113,14 +113,14 @@ export function SpeedHistory({ proxyId, refreshKey }: { proxyId: number; refresh
       {hook.items.length > 0 ? (
         <div className="table-scroll">
           <table className="table table--compact">
-            <caption className="visually-hidden">Speed test history</caption>
+            <caption className="visually-hidden">速度测试历史</caption>
             <thead>
               <tr>
-                <th scope="col">Time</th>
-                <th scope="col">Download</th>
-                <th scope="col">Upload</th>
-                <th scope="col">Data used</th>
-                <th scope="col">Service</th>
+                <th scope="col">时间</th>
+                <th scope="col">下载</th>
+                <th scope="col">上传</th>
+                <th scope="col">数据量</th>
+                <th scope="col">服务</th>
               </tr>
             </thead>
             <tbody>
@@ -143,7 +143,7 @@ export function SpeedHistory({ proxyId, refreshKey }: { proxyId: number; refresh
           </table>
         </div>
       ) : null}
-      <Footer hook={hook} noun="speed tests" />
+      <Footer hook={hook} noun="速度测试" />
     </div>
   );
 }

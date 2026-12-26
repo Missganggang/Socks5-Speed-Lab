@@ -34,14 +34,14 @@ describe('LineChart', () => {
   it('never plots a missing value as zero', () => {
     const { container } = render(<LineChart title="Upload speed" unit="Mbps" times={times} series={[{ name: 'Upload', values: [null, null, null, null, null, null] }]} />);
     expect(container.querySelectorAll('path[data-segment], circle[data-sample]')).toHaveLength(0);
-    expect(screen.getByText('No samples in this period.')).toBeInTheDocument();
+    expect(screen.getByText('此时间段暂无样本。')).toBeInTheDocument();
   });
 
   it('describes the data in text, including the gaps', () => {
     render(<LineChart title="Download speed" unit="Mbps" times={times} series={[{ name: 'Download', values: [10, null, null, 30, null, null] }]} />);
     const img = screen.getByRole('img', { name: /Download speed/ });
-    expect(img).toHaveAccessibleName(/2 of 6 intervals have samples/);
-    expect(img).toHaveAccessibleName(/10\.0.*30\.0 Mbps/);
+    expect(img).toHaveAccessibleName(/6 个时间段中有 2 个包含样本/);
+    expect(img).toHaveAccessibleName(/10\.0 到 30\.0 Mbps/);
   });
 
   it('supports several series', () => {
@@ -73,7 +73,7 @@ describe('StateStrip', () => {
 
   it('summarizes in words', () => {
     render(<StateStrip points={[point({ samples: 3, up: 2, down: 1 }), point({}), point({ samples: 1, up: 1 })]} />);
-    expect(screen.getByRole('img')).toHaveAccessibleName(/3 up, 1 down, 0 indeterminate/);
-    expect(screen.getByRole('img')).toHaveAccessibleName(/1 interval without checks/);
+    expect(screen.getByRole('img')).toHaveAccessibleName(/3 正常，1 异常，0 待确认/);
+    expect(screen.getByRole('img')).toHaveAccessibleName(/1 个时间段未检查/);
   });
 });

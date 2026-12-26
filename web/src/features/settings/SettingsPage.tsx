@@ -23,7 +23,7 @@ function errorText(err: unknown): string {
     const first = Object.values(err.fields)[0];
     return first ? `${err.message} ${first}` : err.message;
   }
-  return 'Something went wrong. Try again.';
+  return '操作失败，请重试。';
 }
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
@@ -52,10 +52,10 @@ function IntervalInput(props: { label: string; minutes: number; onChange: (minut
         <input id={`${id}-v`} value={value} inputMode="numeric" onChange={(e) => { setValue(e.target.value); push(e.target.value, unit); }} />
       </div>
       <div className="field">
-        <label htmlFor={`${id}-u`}>Unit</label>
+        <label htmlFor={`${id}-u`}>单位</label>
         <select id={`${id}-u`} value={unit} onChange={(e) => { const u = e.target.value as IntervalUnit; setUnit(u); push(value, u); }}>
-          <option value="minutes">minutes</option>
-          <option value="hours">hours</option>
+          <option value="minutes">分钟</option>
+          <option value="hours">小时</option>
         </select>
       </div>
     </div>
@@ -99,26 +99,26 @@ export function SettingsPage() {
   if (!settings) {
     return loadError ? (
       <div className="notice notice--error">
-        <p role="alert">{loadError}</p>
+          <p role="alert">{loadError}</p>
         <button type="button" className="button button--small" onClick={() => void refresh()}>
-          Retry settings
+          重试设置
         </button>
       </div>
     ) : (
       <p className="loading" role="status">
-        Loading…
+        正在加载…
       </p>
     );
   }
   const current = live ?? settings;
 
   return (
-    <section aria-label="Settings options">
+    <section aria-label="设置选项">
       {loadError ? (
         <div className="notice notice--error">
-          <p role="alert">Showing the last loaded data. {loadError}</p>
+          <p role="alert">显示上次加载的数据。{loadError}</p>
           <button type="button" className="button button--small" onClick={() => void refresh()}>
-            Retry settings
+          重试设置
           </button>
         </div>
       ) : null}
@@ -129,8 +129,8 @@ export function SettingsPage() {
         <TelegramCard settings={current} onSaved={setSettings} />
         <SignOutCard />
         <AccountCard />
-        <Card title="About">
-          <p className="muted">Country flags come from the flag-icons package (MIT license) and are bundled with this application.</p>
+        <Card title="关于">
+          <p className="muted">国家旗帜来自 flag-icons 软件包（MIT 许可证），已随应用一起打包。</p>
         </Card>
       </div>
     </section>
@@ -140,13 +140,13 @@ export function SettingsPage() {
 function AppearanceCard() {
   const [theme, setTheme] = useTheme();
   return (
-    <Card title="Appearance">
+    <Card title="外观">
       <label className="theme">
-        <span>Theme</span>
-        <select value={theme} onChange={(e) => setTheme(e.target.value as ThemeChoice)} aria-label="Theme">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
+        <span>主题</span>
+        <select value={theme} onChange={(e) => setTheme(e.target.value as ThemeChoice)} aria-label="主题">
+          <option value="system">跟随系统</option>
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
         </select>
       </label>
     </Card>
@@ -156,10 +156,10 @@ function AppearanceCard() {
 function SignOutCard() {
   const { signOut } = useAuth();
   return (
-    <Card title="Account">
-      <p className="muted">Sign out of this administrator session.</p>
+    <Card title="账户">
+      <p className="muted">退出当前管理员会话。</p>
       <button type="button" className="button button--small" onClick={() => void signOut()}>
-        Sign out
+        退出登录
       </button>
     </Card>
   );
@@ -186,7 +186,7 @@ function MonitoringCard({ settings, live, onSaved, refresh }: { settings: Settin
     e.preventDefault();
     const nums = [availMin, speedMin, Number(conc), Number(timeout), Number(sample), Number(dirTimeout), Number(threshold), Number(retention)];
     if (nums.some((n) => !Number.isInteger(n))) {
-      setMsg({ kind: 'error', text: 'Enter whole numbers in every field.' });
+      setMsg({ kind: 'error', text: '所有字段请输入整数。' });
       return;
     }
     const body: SettingsUpdate = {
@@ -205,7 +205,7 @@ function MonitoringCard({ settings, live, onSaved, refresh }: { settings: Settin
     setMsg(null);
     try {
       onSaved(await putSettings(body));
-      setMsg({ kind: 'ok', text: 'Monitoring settings saved.' });
+      setMsg({ kind: 'ok', text: '监控设置已保存。' });
     } catch (err) {
       setMsg({ kind: 'error', text: errorText(err) });
     } finally {
@@ -215,14 +215,14 @@ function MonitoringCard({ settings, live, onSaved, refresh }: { settings: Settin
 
   const sp = live.speed_provider;
   return (
-    <Card title="Monitoring">
+    <Card title="监控">
       {sp.paused ? (
         <div className="notice notice--warn" role="status">
           <p>
-            Speed tests are paused.{' '}
+            速度测试已暂停。{' '}
             {sp.reason === 'forbidden'
-              ? 'The speed test service refused the requests, so nothing is sent until you resume.'
-              : `The speed test service asked to slow down${sp.until ? `; tests continue after ${formatDateTime(sp.until)}` : ''}.`}
+              ? '测速服务拒绝了请求，恢复前不会发送任何请求。'
+              : `测速服务要求降低频率${sp.until ? `，将在 ${formatDateTime(sp.until)} 后继续` : ''}。`}
           </p>
           <button
             type="button"
@@ -230,47 +230,47 @@ function MonitoringCard({ settings, live, onSaved, refresh }: { settings: Settin
             onClick={() => {
               setResumeMsg(null);
               resumeSpeed().then(
-                () => { setResumeMsg({ kind: 'ok', text: 'Speed tests resumed.' }); void refresh(); },
+                () => { setResumeMsg({ kind: 'ok', text: '速度测试已恢复。' }); void refresh(); },
                 (err: unknown) => setResumeMsg({ kind: 'error', text: errorText(err) }),
               );
             }}
           >
-            Resume speed tests
+            恢复速度测试
           </button>
         </div>
       ) : null}
       <Msg message={resumeMsg} />
       <form onSubmit={(e) => void save(e)} noValidate className="form">
         <fieldset className="fieldset">
-          <legend>Availability checks</legend>
+          <legend>可用性检查</legend>
           <label className="check">
             <input type="checkbox" checked={availOn} onChange={(e) => setAvailOn(e.target.checked)} />
-            Check availability on a schedule
+            按计划检查可用性
           </label>
-          <IntervalInput label="Check every" minutes={availMin} onChange={setAvailMin} />
+          <IntervalInput label="检查间隔" minutes={availMin} onChange={setAvailMin} />
         </fieldset>
         <fieldset className="fieldset">
-          <legend>Speed tests</legend>
+          <legend>速度测试</legend>
           <label className="check">
             <input type="checkbox" checked={speedOn} onChange={(e) => setSpeedOn(e.target.checked)} />
-            Test speed on a schedule
+            按计划测试速度
           </label>
-          <IntervalInput label="Test every" minutes={speedMin} onChange={setSpeedMin} />
-          <p className="hint">Each test downloads and uploads one sample through the proxy, so it uses data. Keep the interval long.</p>
+          <IntervalInput label="测速间隔" minutes={speedMin} onChange={setSpeedMin} />
+          <p className="hint">每次测试都会通过代理下载和上传一个样本，会消耗流量，请设置较长间隔。</p>
         </fieldset>
         <div className="field-grid">
-          <Num id={`${id}-c`} label="Parallel availability checks" hint="1 to 20" value={conc} onChange={setConc} />
-          <Num id={`${id}-t`} label="Availability timeout, seconds" hint="1 to 60" value={timeout} onChange={setTimeoutS} />
-          <Num id={`${id}-s`} label="Speed sample size, MiB" hint="1 to 64" value={sample} onChange={setSample} />
-          <Num id={`${id}-d`} label="Speed timeout per direction, seconds" hint="1 to 120" value={dirTimeout} onChange={setDirTimeout} />
-          <Num id={`${id}-th`} label="Failures before a proxy is reported down" hint="1 to 10" value={threshold} onChange={setThreshold} />
-          <Num id={`${id}-r`} label="Keep history for, days" hint="1 to 365" value={retention} onChange={setRetention} />
+          <Num id={`${id}-c`} label="并行可用性检查数" hint="1 到 20" value={conc} onChange={setConc} />
+          <Num id={`${id}-t`} label="可用性超时（秒）" hint="1 到 60" value={timeout} onChange={setTimeoutS} />
+          <Num id={`${id}-s`} label="测速样本大小（MiB）" hint="1 到 64" value={sample} onChange={setSample} />
+          <Num id={`${id}-d`} label="单向测速超时（秒）" hint="1 到 120" value={dirTimeout} onChange={setDirTimeout} />
+          <Num id={`${id}-th`} label="代理判定异常前的失败次数" hint="1 到 10" value={threshold} onChange={setThreshold} />
+          <Num id={`${id}-r`} label="历史保留天数" hint="1 到 365" value={retention} onChange={setRetention} />
         </div>
-        <p className="hint">Changing the number of parallel checks applies after the server restarts.</p>
+        <p className="hint">并行检查数将在服务器重启后生效。</p>
         <Msg message={msg} />
         <div className="form__actions">
           <button type="submit" className="button button--primary" disabled={busy}>
-            Save monitoring settings
+            保存监控设置
           </button>
         </div>
       </form>
@@ -303,7 +303,7 @@ function GeoCard({ settings, onSaved }: { settings: SettingsView; onSaved: (s: S
     setMsg(null);
     try {
       onSaved(await putSettings({ geo: { source } }));
-      setMsg({ kind: 'ok', text: 'Location source saved.' });
+      setMsg({ kind: 'ok', text: '位置查询来源已保存。' });
     } catch (err) {
       setMsg({ kind: 'error', text: errorText(err) });
     } finally {
@@ -312,29 +312,28 @@ function GeoCard({ settings, onSaved }: { settings: SettingsView; onSaved: (s: S
   };
 
   return (
-    <Card title="Location lookup">
+    <Card title="位置查询">
       <p>
-        Country, city and network of each exit address come from a public service. Socks5 Speed Lab asks the service through the proxy
-        itself, so the service sees the proxy&apos;s address and never yours. No account or key is needed.
+        每个出口地址的国家、城市和网络信息来自公共服务。Socks5 Speed Lab 会通过代理请求该服务，因此服务看到的是代理地址，而不是你的地址，无需账号或密钥。
       </p>
       <form className="form" noValidate onSubmit={(e) => void save(e)}>
         <div className="field">
-          <label htmlFor={`${id}-source`}>Source</label>
+          <label htmlFor={`${id}-source`}>来源</label>
           <select id={`${id}-source`} value={source} onChange={(e) => setSource(e.target.value)}>
-            <option value="auto">Automatic: try the sources in turn</option>
+            <option value="auto">自动：依次尝试各来源</option>
             {g.sources.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
             ))}
-            <option value="off">Off: do not look up locations</option>
+            <option value="off">关闭：不查询位置</option>
           </select>
           <p className="hint">
-            Automatic uses the next source when one fails. A single source is the only one asked. Results are kept for 24 hours.
+            自动模式会在来源失败时尝试下一个来源。选择单个来源时只请求该来源。结果会保留 24 小时。
           </p>
         </div>
         <p className="muted">
-          Sources:{' '}
+          来源：{' '}
           {g.sources.map((s, i) => (
             <span key={s.id}>
               {i > 0 ? ', ' : ''}
@@ -348,7 +347,7 @@ function GeoCard({ settings, onSaved }: { settings: SettingsView; onSaved: (s: S
         <Msg message={msg} />
         <div className="form__actions">
           <button type="submit" className="button button--primary" disabled={busy}>
-            Save location source
+            保存位置来源
           </button>
         </div>
       </form>
@@ -374,7 +373,7 @@ function TelegramCard({ settings, onSaved }: { settings: SettingsView; onSaved: 
     try {
       onSaved(await putSettings({ telegram: update }));
       setToken('');
-      setMsg({ kind: 'ok', text: 'Telegram settings saved.' });
+      setMsg({ kind: 'ok', text: 'Telegram 设置已保存。' });
     } catch (err) {
       setMsg({ kind: 'error', text: errorText(err) });
     } finally {
@@ -387,7 +386,7 @@ function TelegramCard({ settings, onSaved }: { settings: SettingsView; onSaved: 
     setMsg(null);
     try {
       onSaved(await putSettings({ telegram: { bot_token: '' } }));
-      setMsg({ kind: 'ok', text: 'Bot token removed.' });
+      setMsg({ kind: 'ok', text: '机器人令牌已删除。' });
     } catch (err) {
       setMsg({ kind: 'error', text: errorText(err) });
     } finally {
@@ -399,7 +398,7 @@ function TelegramCard({ settings, onSaved }: { settings: SettingsView; onSaved: 
     setTestMsg(null);
     try {
       await testTelegram();
-      setTestMsg({ kind: 'ok', text: 'Test message queued. Its delivery is shown below once it is sent.' });
+      setTestMsg({ kind: 'ok', text: '测试消息已排队，发送后会在下方显示结果。' });
     } catch (err) {
       setTestMsg({ kind: 'error', text: errorText(err) });
     }
@@ -407,38 +406,38 @@ function TelegramCard({ settings, onSaved }: { settings: SettingsView; onSaved: 
 
   const d = t.delivery;
   return (
-    <Card title="Telegram notifications">
+    <Card title="Telegram 通知">
       <form onSubmit={(e) => void save(e)} noValidate className="form">
         <div className="field">
-          <label htmlFor={`${id}-token`}>Bot token</label>
-          <input id={`${id}-token`} type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" placeholder={t.has_token ? 'A token is saved. Paste a new one to replace it.' : 'Paste the token from @BotFather'} />
+          <label htmlFor={`${id}-token`}>机器人令牌</label>
+          <input id={`${id}-token`} type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" placeholder={t.has_token ? '已保存令牌，粘贴新令牌可替换。' : '粘贴 @BotFather 提供的令牌'} />
         </div>
         <div className="field">
-          <label htmlFor={`${id}-chat`}>Chat ID</label>
-          <input id={`${id}-chat`} value={chat} onChange={(e) => setChat(e.target.value)} autoComplete="off" spellCheck={false} placeholder="For example -1001234567890 or @channel" />
+          <label htmlFor={`${id}-chat`}>聊天 ID</label>
+          <input id={`${id}-chat`} value={chat} onChange={(e) => setChat(e.target.value)} autoComplete="off" spellCheck={false} placeholder="例如 -1001234567890 或 @channel" />
         </div>
         <Msg message={msg} />
         <div className="form__actions">
           <button type="submit" className="button button--primary" disabled={busy}>
-            Save Telegram settings
+            保存 Telegram 设置
           </button>
           {t.has_token ? (
             <button type="button" className="button button--danger" disabled={busy} onClick={() => void removeToken()}>
-              Remove bot token
+              删除机器人令牌
             </button>
           ) : null}
         </div>
       </form>
       <div className="form">
         <button type="button" className="button" disabled={!t.configured} onClick={() => void sendTest()}>
-          Send test message
+          发送测试消息
         </button>
-        {!t.configured ? <p className="hint">Save a bot token and a chat ID to send a test message.</p> : null}
+        {!t.configured ? <p className="hint">保存机器人令牌和聊天 ID 后才能发送测试消息。</p> : null}
         <Msg message={testMsg} />
         <p className="muted" aria-live="polite">
-          {d.pending} waiting, {d.failed} not sent.
-          {d.last_delivered_at ? ` Last message sent ${formatDateTime(d.last_delivered_at)}.` : ' No message has been sent yet.'}
-          {d.last_error ? ` Last problem: ${d.last_error.replace(/_/g, ' ')}.` : ''}
+          {d.pending} 条等待发送，{d.failed} 条发送失败。
+          {d.last_delivered_at ? ` 上条消息发送于 ${formatDateTime(d.last_delivered_at)}。` : ' 尚未发送消息。'}
+          {d.last_error ? ` 上次问题：${d.last_error.replace(/_/g, ' ')}。` : ''}
         </p>
       </div>
     </Card>
@@ -457,11 +456,11 @@ function AccountCard() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (next.length < 12) {
-      setMsg({ kind: 'error', text: 'The new password needs at least 12 characters.' });
+      setMsg({ kind: 'error', text: '新密码至少需要 12 个字符。' });
       return;
     }
     if (next !== again) {
-      setMsg({ kind: 'error', text: 'The new passwords do not match.' });
+      setMsg({ kind: 'error', text: '两次输入的新密码不一致。' });
       return;
     }
     setBusy(true);
@@ -470,31 +469,31 @@ function AccountCard() {
       await changePassword(current, next);
       expire(); // every session, including this one, was signed out
     } catch (err) {
-      setMsg({ kind: 'error', text: err instanceof ApiError && err.code === 'invalid_credentials' ? 'The current password is not correct.' : errorText(err) });
+      setMsg({ kind: 'error', text: err instanceof ApiError && err.code === 'invalid_credentials' ? '当前密码不正确。' : errorText(err) });
       setBusy(false);
     }
   };
 
   return (
-    <Card title="Administrator password">
+    <Card title="管理员密码">
       <form onSubmit={(e) => void submit(e)} noValidate className="form">
         <div className="field">
-          <label htmlFor={`${id}-cur`}>Current password</label>
+          <label htmlFor={`${id}-cur`}>当前密码</label>
           <input id={`${id}-cur`} type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
         </div>
         <div className="field">
-          <label htmlFor={`${id}-new`}>New password</label>
+          <label htmlFor={`${id}-new`}>新密码</label>
           <input id={`${id}-new`} type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
-          <p className="hint">At least 12 characters. Changing it signs out every session.</p>
+          <p className="hint">至少 12 个字符，修改后所有会话都会退出登录。</p>
         </div>
         <div className="field">
-          <label htmlFor={`${id}-again`}>Repeat the new password</label>
+          <label htmlFor={`${id}-again`}>再次输入新密码</label>
           <input id={`${id}-again`} type="password" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" />
         </div>
         <Msg message={msg} />
         <div className="form__actions">
           <button type="submit" className="button button--primary" disabled={busy}>
-            Change password
+            修改密码
           </button>
         </div>
       </form>

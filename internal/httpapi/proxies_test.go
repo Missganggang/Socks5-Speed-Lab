@@ -457,14 +457,14 @@ func TestImportPreviewRedactsAndFlagsDuplicates(t *testing.T) {
 		"socks5://bob:Pasted-Secret@10.0.0.2:1080", // 3: valid
 		"socks5://bob:Pasted-Secret@10.0.0.2:1080", // 4: duplicate inside the list
 		"http://carol:Leaky-Secret@bad host:80",    // 5: invalid
-		"10.0.0.3:80:dave:Ambiguous-Secret",        // 6: invalid
+		"10.0.0.3:80:dave:Ambiguous-Secret",        // 6: valid colon credentials
 		"10.0.0.4:8080",                            // 7: bare, default protocol
 	}, "\n")
 	r := s.call("POST", "/api/proxies/import/preview", m{"text": text, "default_protocol": "https"})
 	if r.status != 200 {
 		t.Fatalf("preview: %d %s", r.status, r.body)
 	}
-	for _, secret := range []string{"Stored#Pw1", "Stored%23Pw1", "Other%23Pw2", "Pasted-Secret", "Leaky-Secret", "Ambiguous-Secret", "carol", "dave"} {
+	for _, secret := range []string{"Stored#Pw1", "Stored%23Pw1", "Other%23Pw2", "Pasted-Secret", "Leaky-Secret", "Ambiguous-Secret", "carol"} {
 		if strings.Contains(r.body, secret) {
 			t.Fatalf("preview leaks %q: %s", secret, r.body)
 		}
@@ -484,7 +484,7 @@ func TestImportPreviewRedactsAndFlagsDuplicates(t *testing.T) {
 	check(3, true, false, "")
 	check(4, true, true, "")
 	check(5, false, false, "invalid_url")
-	check(6, false, false, "ambiguous_format")
+	check(6, true, false, "")
 	check(7, true, false, "")
 	if row := rowByLine(t, out, 7); !strings.HasPrefix(row["masked"].(string), "https://10.0.0.4:8080") {
 		t.Fatalf("default protocol not applied: %v", row)

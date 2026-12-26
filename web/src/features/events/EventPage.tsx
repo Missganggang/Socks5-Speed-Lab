@@ -8,30 +8,30 @@ import { useVisiblePolling } from '../../lib/useVisiblePolling';
 import { ExportDialog } from './ExportDialog';
 
 const TELEGRAM_REASONS: Record<string, string> = {
-  timeout: 'Telegram did not answer in time',
-  network: 'Telegram could not be reached',
-  rate_limited: 'Telegram asked to slow down',
-  forbidden: 'The bot was blocked or cannot post to the chat',
-  unauthorized: 'The bot token is not valid',
-  not_found: 'The bot token was not recognized',
-  bad_request: 'Telegram rejected the message or the chat ID',
-  server_error: 'Telegram had a server error',
-  rejected: 'Telegram rejected the message',
-  invalid_response: 'Telegram sent an unexpected reply',
-  canceled: 'Sending was interrupted',
+  timeout: 'Telegram 响应超时',
+  network: '无法连接 Telegram',
+  rate_limited: 'Telegram 要求降低发送频率',
+  forbidden: '机器人已被屏蔽，或无法在该聊天中发言',
+  unauthorized: '机器人令牌无效',
+  not_found: '无法识别机器人令牌',
+  bad_request: 'Telegram 拒绝了消息或聊天 ID',
+  server_error: 'Telegram 服务端错误',
+  rejected: 'Telegram 拒绝了消息',
+  invalid_response: 'Telegram 返回了意外响应',
+  canceled: '发送被中断',
 };
 
 export function describeDelivery(d: AppEvent['delivery']): string {
-  const reason = d.last_error ? (TELEGRAM_REASONS[d.last_error] ?? 'Sending failed') : '';
+  const reason = d.last_error ? (TELEGRAM_REASONS[d.last_error] ?? '发送失败') : '';
   switch (d.status) {
     case 'delivered':
-      return `Sent to Telegram ${formatRelative(d.delivered_at)}`;
+      return `已发送到 Telegram ${formatRelative(d.delivered_at)}`;
     case 'failed':
-      return `Not sent after ${d.attempts} attempts${reason ? `: ${reason}` : ''}`;
+      return `${d.attempts} 次尝试后仍未发送${reason ? `：${reason}` : ''}`;
     case 'pending':
-      return d.attempts > 0 ? `Waiting to retry, ${d.attempts} ${d.attempts === 1 ? 'attempt' : 'attempts'} so far${reason ? `: ${reason}` : ''}` : 'Waiting to send';
+      return d.attempts > 0 ? `等待重试，已尝试 ${d.attempts} 次${reason ? `：${reason}` : ''}` : '等待发送';
     default:
-      return 'No notification';
+      return '未发送通知';
   }
 }
 
@@ -81,7 +81,7 @@ export function EventPage() {
     listProxies(ctl.signal).then(
       (l) => setProxies(l.proxies.map((p) => ({ id: p.id, name: p.name }))),
       () => {
-        if (!ctl.signal.aborted) setProxyError('Could not load proxies.');
+        if (!ctl.signal.aborted) setProxyError('无法加载代理列表。');
       },
     );
     return () => ctl.abort();
@@ -120,7 +120,7 @@ export function EventPage() {
         setError(null);
       } catch (err) {
         if (signal.aborted) return;
-        setError(err instanceof ApiError ? err.message : 'Could not load events.');
+        setError(err instanceof ApiError ? err.message : '无法加载事件。');
       }
     },
     [filters],
@@ -140,7 +140,7 @@ export function EventPage() {
       setCursor(page.next_cursor);
     } catch (err) {
       if (!controller.signal.aborted && epoch === loadMoreEpoch.current) {
-        setError(err instanceof ApiError ? err.message : 'Could not load more events.');
+        setError(err instanceof ApiError ? err.message : '无法加载更多事件。');
       }
     } finally {
       if (loadMoreController.current === controller) {
@@ -159,28 +159,28 @@ export function EventPage() {
     <section aria-labelledby="events-title">
       <div className="page-head">
         <div>
-          <p className="eyebrow">Activity</p>
-          <h1 id="events-title">Events</h1>
-          <p className="muted">When a proxy went down or recovered, and whether the Telegram message was sent.</p>
+          <p className="eyebrow">活动记录</p>
+          <h1 id="events-title">事件</h1>
+          <p className="muted">记录代理异常、恢复以及 Telegram 消息发送状态。</p>
         </div>
         <button type="button" className="button" onClick={() => setExporting(true)}>
-          Export data
+          导出数据
         </button>
       </div>
 
       <div className="toolbar">
         <div className="field">
-          <label htmlFor="event-kind">Event type</label>
+          <label htmlFor="event-kind">事件类型</label>
           <select id="event-kind" value={kind} onChange={(e) => { invalidateLoadMore(); setKind(e.target.value as KindFilter); }}>
-            <option value="all">All events</option>
-            <option value="proxy_down">Went down</option>
-            <option value="proxy_recovered">Recovered</option>
+            <option value="all">全部事件</option>
+            <option value="proxy_down">发生异常</option>
+            <option value="proxy_recovered">已恢复</option>
           </select>
         </div>
         <div className="field">
-          <label htmlFor="event-proxy">Proxy</label>
+          <label htmlFor="event-proxy">代理</label>
           <select id="event-proxy" value={proxyId ?? ''} onChange={(e) => { invalidateLoadMore(); setProxyId(e.target.value === '' ? null : Number(e.target.value)); }}>
-            <option value="">All proxies</option>
+            <option value="">全部代理</option>
             {proxies.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -198,35 +198,35 @@ export function EventPage() {
 
       {loaded && events.length === 0 ? (
         <div className="empty">
-          <p className="empty__title">No events yet</p>
-          <p>Events appear here when a proxy goes down or comes back.</p>
+          <p className="empty__title">暂无事件</p>
+          <p>代理异常或恢复后，事件会显示在这里。</p>
         </div>
       ) : null}
 
       {events.length > 0 ? (
         <div className="table-scroll">
           <table className="table">
-            <caption className="visually-hidden">Events</caption>
+            <caption className="visually-hidden">事件</caption>
             <thead>
               <tr>
-                <th scope="col">Time</th>
-                <th scope="col">Event</th>
-                <th scope="col">Proxy</th>
+                <th scope="col">时间</th>
+                <th scope="col">事件</th>
+                <th scope="col">代理</th>
                 <th scope="col">Telegram</th>
               </tr>
             </thead>
             <tbody>
               {events.map((e) => (
                 <tr key={e.id}>
-                  <td data-label="Time" title={formatDateTime(e.created_at)}>
+                  <td data-label="时间" title={formatDateTime(e.created_at)}>
                     {formatDateTime(e.created_at)}
                   </td>
-                  <td data-label="Event">
-                    <span className={`chip ${e.kind === 'proxy_down' ? 'chip--down' : 'chip--up'}`}>{e.kind === 'proxy_down' ? 'Went down' : e.kind === 'proxy_recovered' ? 'Recovered' : e.kind}</span>
+                  <td data-label="事件">
+                    <span className={`chip ${e.kind === 'proxy_down' ? 'chip--down' : 'chip--up'}`}>{e.kind === 'proxy_down' ? '已异常' : e.kind === 'proxy_recovered' ? '已恢复' : e.kind}</span>
                     <div>{e.message}</div>
                   </td>
-                  <td data-label="Proxy">
-                    {e.proxy_id !== null && e.proxy_name ? <Link to={`/proxies/${e.proxy_id}`}>{e.proxy_name}</Link> : <span className="muted">Deleted proxy</span>}
+                  <td data-label="代理">
+                    {e.proxy_id !== null && e.proxy_name ? <Link to={`/proxies/${e.proxy_id}`}>{e.proxy_name}</Link> : <span className="muted">代理已删除</span>}
                   </td>
                   <td data-label="Telegram" className={`delivery delivery--${e.delivery.status}`}>
                     {describeDelivery(e.delivery)}
@@ -240,7 +240,7 @@ export function EventPage() {
 
       {cursor !== null ? (
         <button type="button" className="button" disabled={more} onClick={() => void loadMore()}>
-          Load more
+          加载更多
         </button>
       ) : null}
 

@@ -46,6 +46,9 @@ func TestParseLineValid(t *testing.T) {
 		"percent encoded":     {"https://u%40x:p%3A%2F%40%23%25w@10.0.0.1:443", "http", want{"https", "10.0.0.1", 443, "u@x", "p:/@#%w", true}},
 		"plus is literal":     {"http://a+b:c+d@10.0.0.1:80", "http", want{"http", "10.0.0.1", 80, "a+b", "c+d", true}},
 		"auth ipv6":           {"socks5://u:p@[::1]:1080", "http", want{"socks5", "::1", 1080, "u", "p", true}},
+		"pipe export":         {"10.0.0.4|1080|alice|secret|2027-01-18 17:12:32", "socks5", want{"socks5", "10.0.0.4", 1080, "alice", "secret", true}},
+		"colon export":        {"10.0.0.5:1081:bob:secret", "socks5", want{"socks5", "10.0.0.5", 1081, "bob", "secret", true}},
+		"colon export expiry": {"10.0.0.6:1082:carol:secret:2027-01-18 17:12:32", "socks5", want{"socks5", "10.0.0.6", 1082, "carol", "secret", true}},
 		"trailing slash":      {"http://10.0.0.1:3128/", "http", want{"http", "10.0.0.1", 3128, "", "", false}},
 		"surrounding spaces":  {"  http://10.0.0.1:3128\t", "http", want{"http", "10.0.0.1", 3128, "", "", false}},
 		"min port":            {"10.0.0.1:1", "http", want{"http", "10.0.0.1", 1, "", "", false}},
@@ -145,7 +148,7 @@ func TestParseLineErrors(t *testing.T) {
 		"underscore leading dash": {"http://-bad.example:80", CodeInvalidHost},
 		"space in host":           {"http://bad host:80", CodeInvalidURL},
 		"non ascii host":          {"http://пример.рф:80", CodeInvalidHost},
-		"ambiguous four fields":   {"10.0.0.1:8080:user:secret", CodeAmbiguousFormat},
+		"too many colon fields":   {"10.0.0.1:8080:user:secret:extra:field", CodeInvalidFormat},
 		"bare ipv6 no brackets":   {"2001:db8::1:8080", CodeAmbiguousFormat},
 		"bare userinfo":           {"user:pw@10.0.0.1:80", CodeInvalidFormat},
 		"label too long":          {"http://" + strings.Repeat("a", 64) + ".example:80", CodeInvalidHost},
@@ -179,7 +182,7 @@ func TestParseErrorsNeverContainInput(t *testing.T) {
 		"http://user:SuperSecret1@bad host:80",
 		"http://user:SuperSecret1@10.0.0.1:99999",
 		"http://us%zzer:SuperSecret1@10.0.0.1:80",
-		"10.0.0.1:8080:user:SuperSecret1",
+		"10.0.0.1:8080:user:SuperSecret1:bad",
 		"http://user:SuperSecret1@10.0.0.1:80/x?y",
 	} {
 		_, err := ParseLine(line, "http")
@@ -213,7 +216,7 @@ func TestPreviewRedactsSecretsAndMarksRows(t *testing.T) {
 		"10.0.0.2:8080\n" +
 		"HTTP://alice:TopSecret9@10.0.0.1:3128\n" +
 		"http://bob:Hunter2Hunter@bad host:80\n" +
-		"10.0.0.9:80:carol:Hidden123\n" +
+		"10.0.0.9:80:carol:Hidden123:bad\n" +
 		"ftp://10.0.0.5:21\n"
 	rows := Preview(text, domain.ProtocolHTTP)
 
@@ -228,7 +231,7 @@ func TestPreviewRedactsSecretsAndMarksRows(t *testing.T) {
 		{5, true, true, ""},
 		{6, true, true, ""},
 		{7, false, false, CodeInvalidURL},
-		{8, false, false, CodeAmbiguousFormat},
+		{8, false, false, CodeInvalidFormat},
 		{9, false, false, CodeInvalidScheme},
 	}
 	if len(rows) != len(want) {

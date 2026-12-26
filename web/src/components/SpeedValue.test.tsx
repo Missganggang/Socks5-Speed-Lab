@@ -19,22 +19,22 @@ describe('SpeedValue', () => {
   it('shows a measured rate', () => {
     render(<SpeedValue mbps={31.4159} />);
     expect(screen.getByText('31.4 Mbps')).toBeInTheDocument();
-    expect(screen.queryByText(/Low confidence/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/可信度较低/)).not.toBeInTheDocument();
   });
 
   it('marks low-confidence samples in words', () => {
     render(<SpeedValue mbps={5} lowConfidence />);
     expect(screen.getByText(/5\.00 Mbps/)).toBeInTheDocument();
-    expect(screen.getByText(/Low confidence/)).toBeInTheDocument();
+    expect(screen.getByText(/可信度较低/)).toBeInTheDocument();
   });
 });
 
 describe('StatusBadge', () => {
   it.each([
-    ['unknown', 'Unknown'],
-    ['up', 'Up'],
-    ['down', 'Down'],
-    ['indeterminate', 'Indeterminate'],
+    ['unknown', '未检查'],
+    ['up', '正常'],
+    ['down', '异常'],
+    ['indeterminate', '待确认'],
   ] as const)('writes the %s state as a word', (state, label) => {
     render(<StatusBadge state={state} />);
     expect(screen.getByText(label)).toBeInTheDocument();

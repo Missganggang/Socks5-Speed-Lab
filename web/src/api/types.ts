@@ -18,8 +18,10 @@ export interface QuickTestCheck {
 
 export interface QuickTestResult {
   region: 'china' | 'global';
+  benchmark: 'china' | 'cloudflare' | 'aliyun' | 'tencent' | 'baidu';
   reachable: boolean;
   exit_ip?: string;
+  exit_ip_error?: string;
   average_ms: number;
   download_mbps: number;
   checks: QuickTestCheck[];

@@ -64,7 +64,7 @@ describe('api client', () => {
     const err = (await api('/api/proxies').catch((e: unknown) => e)) as ApiError;
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(502);
-    expect(err.message).toMatch(/server/i);
+    expect(err.message).toMatch(/服务器/);
     expect(err.message).not.toContain('<html>');
   });
 
@@ -74,7 +74,7 @@ describe('api client', () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(0);
     expect(err.code).toBe('network');
-    expect(err.message).toMatch(/reach the server/i);
+    expect(err.message).toMatch(/无法连接服务器/);
   });
 
   it('notifies once about 401 responses so the app can show the login page', async () => {
