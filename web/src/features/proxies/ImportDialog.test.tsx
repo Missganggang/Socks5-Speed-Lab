@@ -86,7 +86,7 @@ describe('ImportDialog', () => {
     expect(screen.getByRole('button', { name: '导入 1 个代理' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: '导入 1 个代理' }));
     await waitFor(() => expect(doImport).toHaveBeenCalledTimes(1));
-    expect(doImport).toHaveBeenCalledWith('the pasted text', 'http', [1]);
+    expect(doImport).toHaveBeenCalledWith('the pasted text', 'socks5', [1]);
     expect(onImported).toHaveBeenCalledWith(2);
     expect(onClose).not.toHaveBeenCalledWith(expect.anything());
   });

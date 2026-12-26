@@ -50,6 +50,26 @@ describe('ProxyDialog', () => {
     expect(onSaved).toHaveBeenCalled();
   });
 
+  it('creates a proxy from a raw SOCKS5 address', async () => {
+    const { user, onSaved } = open();
+    await user.type(screen.getByLabelText('SOCKS5 地址（可选）'), '10.0.0.1|1080|alice|secret|2027-01-18 17:12:32');
+    await user.click(screen.getByRole('button', { name: '添加代理' }));
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create.mock.calls[0]![0]).toMatchObject({
+      address: '10.0.0.1|1080|alice|secret|2027-01-18 17:12:32',
+      tags: [],
+      availability_schedule: null,
+      speed_schedule: null,
+    });
+    expect(create.mock.calls[0]![0]).not.toHaveProperty('host');
+    expect(onSaved).toHaveBeenCalled();
+  });
+
+  it('uses SOCKS5 as the default protocol', () => {
+    open();
+    expect(screen.getByLabelText('协议')).toHaveValue('socks5');
+  });
+
   it('asks for the required fields before calling the server', async () => {
     const { user } = open();
     await user.click(screen.getByRole('button', { name: '添加代理' }));

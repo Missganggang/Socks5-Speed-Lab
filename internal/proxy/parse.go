@@ -62,7 +62,11 @@ func ParseLine(line string, defaultProtocol domain.Protocol) (domain.Proxy, erro
 		hasFragment bool
 	)
 	if i := strings.Index(line, "://"); i >= 0 {
-		proto = domain.Protocol(strings.ToLower(line[:i]))
+		scheme := strings.ToLower(line[:i])
+		if scheme == "socks5h" {
+			scheme = string(domain.ProtocolSOCKS5)
+		}
+		proto = domain.Protocol(scheme)
 		if !proto.Valid() {
 			return domain.Proxy{}, fail(CodeInvalidScheme)
 		}

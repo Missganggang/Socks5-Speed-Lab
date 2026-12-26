@@ -46,7 +46,8 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
   const editing = proxy !== undefined;
   const uid = useId();
   const [name, setName] = useState(proxy?.name ?? '');
-  const [protocol, setProtocol] = useState<Protocol>(proxy?.protocol ?? 'http');
+  const [protocol, setProtocol] = useState<Protocol>(proxy?.protocol ?? 'socks5');
+  const [address, setAddress] = useState('');
   const [host, setHost] = useState(proxy?.host ?? '');
   const [port, setPort] = useState(proxy ? String(proxy.port) : '');
   const [tags, setTags] = useState(proxy?.tags.join(', ') ?? '');
@@ -62,10 +63,13 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
 
   const validate = (): Record<string, string> => {
     const e: Record<string, string> = {};
-    if (host.trim() === '') e.host = '请输入代理主机。';
-    const p = Number(port);
-    if (port.trim() === '' || !Number.isInteger(p) || p < 1 || p > 65535) e.port = '请输入 1 到 65535 之间的端口。';
-    if (auth && username.trim() === '') e.username = '请输入用户名。';
+    const rawAddress = !editing ? address.trim() : '';
+    if (rawAddress === '') {
+      if (host.trim() === '') e.host = '请输入代理主机。';
+      const p = Number(port);
+      if (port.trim() === '' || !Number.isInteger(p) || p < 1 || p > 65535) e.port = '请输入 1 到 65535 之间的端口。';
+      if (auth && username.trim() === '') e.username = '请输入用户名。';
+    }
     if (!validInterval(availability)) e.availability_schedule = '请输入 1 分钟到 7 天之间的间隔。';
     if (!validInterval(speed)) e.speed_schedule = '请输入 1 分钟到 7 天之间的间隔。';
     return e;
@@ -73,16 +77,20 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
 
   const buildInput = (): ProxyInput => {
     const input: ProxyInput = {
-      protocol,
-      host: host.trim(),
-      port: Number(port),
       tags: tags.split(',').map((t) => t.trim()).filter((t) => t !== ''),
-      auth_enabled: auth,
       availability_schedule: scheduleToInput(availability),
       speed_schedule: scheduleToInput(speed),
     };
+    if (!editing && address.trim() !== '') {
+      input.address = address.trim();
+    } else {
+      input.protocol = protocol;
+      input.host = host.trim();
+      input.port = Number(port);
+      input.auth_enabled = auth;
+    }
     if (name.trim() !== '') input.name = name.trim();
-    if (auth) {
+    if (auth && (!editing && address.trim() === '' || editing)) {
       input.username = username.trim();
       const hadStoredPassword = proxy?.auth_enabled === true;
       if (emptyPassword) input.password = '';
@@ -133,6 +141,24 @@ export function ProxyDialog({ proxy, onClose, onSaved }: Props) {
           <p role="alert" className="notice notice--error">
             {formError}
           </p>
+        ) : null}
+
+        {!editing ? (
+          <div className="field">
+            <label htmlFor={fieldId('address')}>SOCKS5 地址（可选）</label>
+            <input
+              id={fieldId('address')}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="host|port|username|password|expiry 或 socks5://username:password@host:port"
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={errors.address ? true : undefined}
+              aria-describedby={describedBy('address')}
+            />
+            {errorFor('address')}
+            <p className="hint">填写后会自动解析主机、端口和认证信息。也支持 host:port:username:password[:expiry] 与 socks5h:// 格式。</p>
+          </div>
         ) : null}
 
         <div className="field">

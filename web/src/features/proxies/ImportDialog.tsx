@@ -33,7 +33,7 @@ function describeError(err: unknown): string {
 export function ImportDialog({ onClose, onImported }: Props) {
   const uid = useId();
   const [text, setText] = useState('');
-  const [protocol, setProtocol] = useState<Protocol>('http');
+  const [protocol, setProtocol] = useState<Protocol>('socks5');
   const [result, setResult] = useState<ImportPreview | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -94,7 +94,7 @@ export function ImportDialog({ onClose, onImported }: Props) {
     <Dialog title="导入列表" onClose={onClose} wide>
       <div className="form">
         <p className="hint">
-          每行一个代理，支持 <code>scheme://user:password@host:port</code>、<code>scheme://host:port</code> 或 <code>host:port</code>。凭据中的特殊字符需要编码，例如将 &quot;@&quot; 写成 %40。
+          每行一个代理。默认协议为 SOCKS5，支持 <code>host|port|username|password|expiry</code>、<code>host:port:username:password[:expiry]</code>、<code>socks5://username:password@host:port</code>、<code>socks5h://username:password@host:port</code>，也支持普通的 <code>scheme://host:port</code>。凭据中的特殊字符需要编码，例如将 &quot;@&quot; 写成 %40。
         </p>
         <div className="field-row">
           <div className="field">

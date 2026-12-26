@@ -34,6 +34,7 @@ func TestParseLineValid(t *testing.T) {
 		"http url":            {"http://10.0.0.1:3128", "socks5", want{"http", "10.0.0.1", 3128, "", "", false}},
 		"https url":           {"https://proxy.example.com:8443", "http", want{"https", "proxy.example.com", 8443, "", "", false}},
 		"socks5 url":          {"socks5://10.0.0.2:1080", "http", want{"socks5", "10.0.0.2", 1080, "", "", false}},
+		"socks5h url":         {"socks5h://user:pass@10.0.0.2:1080", "http", want{"socks5", "10.0.0.2", 1080, "user", "pass", true}},
 		"upper scheme":        {"SOCKS5://10.0.0.2:1080", "http", want{"socks5", "10.0.0.2", 1080, "", "", false}},
 		"bare host port":      {"10.0.0.3:8080", "https", want{"https", "10.0.0.3", 8080, "", "", false}},
 		"bare dns":            {"Proxy.Example.COM:80", "http", want{"http", "proxy.example.com", 80, "", "", false}},

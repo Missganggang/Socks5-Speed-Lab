@@ -59,6 +59,7 @@ type scheduleIn struct {
 }
 
 type proxyInput struct {
+	Address              optional[string]     `json:"address"`
 	Name                 optional[string]     `json:"name"`
 	Protocol             optional[string]     `json:"protocol"`
 	Host                 optional[string]     `json:"host"`
@@ -130,9 +131,35 @@ func buildProxy(in proxyInput, existing *domain.Proxy) (domain.Proxy, store.Cred
 	fields := map[string]string{}
 	var p domain.Proxy
 	var cu store.CredentialUpdate
+	parsedAddress := false
+	if in.Address.set() {
+		parsed, err := proxy.ParseLine(in.Address.Value, domain.ProtocolSOCKS5)
+		if err != nil || parsed.Protocol != domain.ProtocolSOCKS5 {
+			fields["address"] = "请输入有效的 SOCKS5 地址。"
+		} else {
+			p = parsed
+			parsedAddress = true
+			if !in.Protocol.Present {
+				in.Protocol = optional[string]{Present: true, Value: string(parsed.Protocol)}
+			}
+			if !in.Host.Present {
+				in.Host = optional[string]{Present: true, Value: parsed.Host}
+			}
+			if !in.Port.Present {
+				in.Port = optional[int]{Present: true, Value: int(parsed.Port)}
+			}
+			if parsed.Auth != nil {
+				in.AuthEnabled = optional[bool]{Present: true, Value: true}
+				in.Username = optional[string]{Present: true, Value: parsed.Auth.Username}
+				in.Password = optional[string]{Present: true, Value: parsed.Auth.Password}
+			} else {
+				in.AuthEnabled = optional[bool]{Present: true, Value: false}
+			}
+		}
+	}
 
 	for name, f := range map[string]bool{
-		"name": in.Name.Present && in.Name.Null, "protocol": in.Protocol.Present && in.Protocol.Null,
+		"address": in.Address.Present && in.Address.Null, "name": in.Name.Present && in.Name.Null, "protocol": in.Protocol.Present && in.Protocol.Null,
 		"host": in.Host.Present && in.Host.Null, "port": in.Port.Present && in.Port.Null,
 		"tags": in.Tags.Present && in.Tags.Null, "auth_enabled": in.AuthEnabled.Present && in.AuthEnabled.Null,
 		"username": in.Username.Present && in.Username.Null, "password": in.Password.Present && in.Password.Null,
@@ -144,7 +171,7 @@ func buildProxy(in proxyInput, existing *domain.Proxy) (domain.Proxy, store.Cred
 
 	if proto := domain.Protocol(in.Protocol.Value); in.Protocol.set() && proto.Valid() {
 		p.Protocol = proto
-	} else if _, bad := fields["protocol"]; !bad {
+	} else if _, bad := fields["protocol"]; !bad && !in.Address.set() {
 		fields["protocol"] = "Must be one of http, https or socks5."
 	}
 	if in.Host.set() {
@@ -153,12 +180,12 @@ func buildProxy(in proxyInput, existing *domain.Proxy) (domain.Proxy, store.Cred
 		} else {
 			fields["host"] = "Must be a valid hostname or IP address without scheme or port."
 		}
-	} else if _, bad := fields["host"]; !bad {
+	} else if !in.Address.set() && !parsedAddress && existing == nil {
 		fields["host"] = "Host is required."
 	}
 	if in.Port.set() && in.Port.Value >= 1 && in.Port.Value <= 65535 {
 		p.Port = uint16(in.Port.Value)
-	} else if _, bad := fields["port"]; !bad {
+	} else if !in.Address.set() && !parsedAddress && existing == nil {
 		fields["port"] = "Must be a number from 1 to 65535."
 	}
 

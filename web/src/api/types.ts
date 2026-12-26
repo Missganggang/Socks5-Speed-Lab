@@ -116,10 +116,12 @@ export interface ProxyList {
 
 /** Body of POST /api/proxies and PUT /api/proxies/{id}. */
 export interface ProxyInput {
+  /** Optional raw SOCKS5 address accepted when adding a proxy. */
+  address?: string;
   name?: string;
-  protocol: Protocol;
-  host: string;
-  port: number;
+  protocol?: Protocol;
+  host?: string;
+  port?: number;
   tags?: string[];
   auth_enabled?: boolean;
   username?: string;
